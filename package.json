@@ -6,9 +6,12 @@
     "start": "ng serve",
     "build": "ng build",
     "watch": "ng build --watch --configuration development",
-    "test": "ng test",
+    "test": "ng test --watch=false",
     "serve:ssr:reserva": "node dist/reserva/server/server.mjs",
-    "verify": "pnpm build && pnpm test"
+    "verify": "pnpm lint && pnpm typecheck && pnpm test && pnpm build",
+    "lint": "ng lint",
+    "lint:fix": "ng lint --fix",
+    "typecheck": "tsc --noEmit"
   },
   "private": true,
   "packageManager": "pnpm@12.25.1",
@@ -30,20 +33,19 @@
     "tslib": "^2.3.0"
   },
   "devDependencies": {
-    "@angular-eslint/builder": "^22.8.0",
-    "@angular-eslint/eslint-plugin": "^22.8.0",
-    "@angular-eslint/eslint-plugin-template": "^22.8.0",
-    "@angular-eslint/schematics": "^22.8.0",
-    "@angular-eslint/template-parser": "^22.8.0",
+    "@angular-eslint/builder": "22.8.0",
     "@angular/build": "^22.3.0",
     "@angular/cli": "^22.3.0",
     "@angular/compiler-cli": "^22.3.0",
+    "@eslint/js": "^10.0.1",
     "@types/express": "^5.0.1",
     "@types/node": "^22.12.0",
+    "angular-eslint": "22.8.0",
+    "eslint": "^10.14.0",
     "jsdom": "^31.0.0",
     "prettier": "^3.8.1",
     "typescript": "~6.0.2",
-    "typescript-eslint": "^8.74.0",
+    "typescript-eslint": "8.72.2",
     "vitest": "^5.0.0"
   }
 }
