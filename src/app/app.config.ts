@@ -1,10 +1,11 @@
-import { ApplicationConfig, provideBrowserGlobalErrorListeners } from '@angular/core';
+import { ApplicationConfig, provideAppInitializer, provideBrowserGlobalErrorListeners, inject } from '@angular/core';
 import { provideRouter } from '@angular/router';
 import { provideHttpClient, withInterceptors } from '@angular/common/http';
 import { routes } from './app.routes';
 import { provideClientHydration } from '@angular/platform-browser';
 import { requestIdInterceptor } from './core/api/interceptors/request-id.interceptor';
 import { problemDetailsInterceptor } from './core/api/interceptors/problem-details.interceptor';
+import { SessionStore } from './core/auth/session.store';
 
 export const appConfig: ApplicationConfig = {
   providers: [
@@ -12,6 +13,10 @@ export const appConfig: ApplicationConfig = {
     provideRouter(routes),
     provideClientHydration(),
     provideHttpClient(withInterceptors([requestIdInterceptor, problemDetailsInterceptor])),
+    provideAppInitializer(() => {
+      const sessionStore = inject(SessionStore);
+      return sessionStore.restoreSession();
+    }),
   ]
 };
 
