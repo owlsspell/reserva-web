@@ -1,8 +1,10 @@
 import { TestBed } from '@angular/core/testing';
-import { provideHttpClient } from '@angular/common/http';
+import { provideHttpClient, withInterceptors } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { SessionStore } from './session.store';
 import { TokenStorageService } from './token-storage.service';
+import { baseUrlInterceptor } from '../api/interceptors/base-url.interceptor';
+import { authInterceptor } from '../api/interceptors/auth.interceptor';
 import type { UserResponse, AuthTokensResponse } from './auth.api';
 
 describe('SessionStore', () => {
@@ -29,7 +31,7 @@ describe('SessionStore', () => {
       providers: [
         SessionStore,
         TokenStorageService,
-        provideHttpClient(),
+        provideHttpClient(withInterceptors([baseUrlInterceptor, authInterceptor])),
         provideHttpClientTesting(),
       ],
     });
@@ -39,6 +41,7 @@ describe('SessionStore', () => {
     tokenStorage = TestBed.inject(TokenStorageService);
     sessionStorage.clear();
   });
+
 
   afterEach(() => {
     httpMock.verify();
@@ -67,13 +70,13 @@ describe('SessionStore', () => {
 
     const restorePromise = store.restoreSession();
 
-    const refreshReq = httpMock.expectOne('/api/auth/refresh');
+    const refreshReq = httpMock.expectOne('/api/v1/auth/refresh');
     expect(refreshReq.request.method).toBe('POST');
     refreshReq.flush(mockTokens);
 
     await Promise.resolve();
 
-    const meReq = httpMock.expectOne('/api/me');
+    const meReq = httpMock.expectOne('/api/v1/me');
     expect(meReq.request.method).toBe('GET');
     meReq.flush(mockUser);
 
@@ -90,7 +93,7 @@ describe('SessionStore', () => {
 
     const restorePromise = store.restoreSession();
 
-    const refreshReq = httpMock.expectOne('/api/auth/refresh');
+    const refreshReq = httpMock.expectOne('/api/v1/auth/refresh');
     refreshReq.flush({ message: 'Unauthorized' }, { status: 401, statusText: 'Unauthorized' });
 
     await restorePromise;
