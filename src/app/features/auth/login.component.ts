@@ -1,7 +1,7 @@
 import { Component, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-import { Router, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { SessionStore } from '../../core/auth/session.store';
 import { ErrorPresenter } from '../../core/errors/error-presenter.service';
 
@@ -67,6 +67,7 @@ export class LoginComponent {
   private readonly fb = inject(NonNullableFormBuilder);
   private readonly sessionStore = inject(SessionStore);
   private readonly router = inject(Router);
+  private readonly route = inject(ActivatedRoute);
   private readonly errorPresenter = inject(ErrorPresenter);
 
   readonly isLoading = signal(false);
@@ -76,6 +77,7 @@ export class LoginComponent {
     email: ['', [Validators.required, Validators.email]],
     password: ['', [Validators.required, Validators.minLength(6)]],
   });
+
   async onSubmit(): Promise<void> {
     if (this.form.invalid || this.isLoading()) return;
 
@@ -84,7 +86,8 @@ export class LoginComponent {
 
     try {
       await this.sessionStore.login(this.form.getRawValue());
-      await this.router.navigate(['/resources']);
+      const returnUrl = this.route.snapshot.queryParams['returnUrl'] || '/';
+      await this.router.navigateByUrl(returnUrl);
     } catch (err) {
       const presented = this.errorPresenter.present(err);
       this.errorMessage.set(presented.message);
@@ -93,3 +96,4 @@ export class LoginComponent {
     }
   }
 }
+
