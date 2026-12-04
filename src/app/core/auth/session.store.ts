@@ -1,6 +1,6 @@
 import { Injectable, computed, inject, signal } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
-import { AuthApi, UserResponse } from './auth.api';
+import { AuthApi, LoginDto, RegisterDto, UserResponse } from './auth.api';
 import { TokenStorageService } from './token-storage.service';
 
 @Injectable({ providedIn: 'root' })
@@ -54,5 +54,20 @@ export class SessionStore {
       this._user.set(null);
       this._accessToken.set(null);
     }
+  }
+
+  async login(dto: LoginDto): Promise<void> {
+    const tokens = await firstValueFrom(this.authApi.login(dto));
+    this._accessToken.set(tokens.accessToken);
+    this.tokenStorage.setAccessToken(tokens.accessToken);
+    this.tokenStorage.setRefreshToken(tokens.refreshToken);
+
+    const user = await firstValueFrom(this.authApi.me());
+    this._user.set(user);
+  }
+
+  async register(dto: RegisterDto): Promise<void> {
+    const res = await firstValueFrom(this.authApi.register(dto));
+    this.setSession(res.user, res.tokens.accessToken, res.tokens.refreshToken);
   }
 }
