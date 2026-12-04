@@ -14,22 +14,24 @@ export class AuthApi {
   private readonly http = inject(HttpClient);
 
   login(dto: LoginDto): Observable<AuthTokensResponse> {
-    return this.http.post<AuthTokensResponse>('/api/auth/login', dto);
+    return this.http.post<AuthTokensResponse>('/auth/login', dto);
   }
 
   register(dto: RegisterDto): Observable<RegisterResponse> {
-    return this.http.post<RegisterResponse>('/api/auth/register', dto);
+    return this.http.post<RegisterResponse>('/auth/register', dto);
   }
 
   refresh(refreshToken: string): Observable<AuthTokensResponse> {
-    return this.http.post<AuthTokensResponse>('/api/auth/refresh', { refreshToken });
+    return this.http.post<AuthTokensResponse>('/auth/refresh', { refreshToken });
   }
 
   me(): Observable<UserResponse> {
-    return this.http.get<UserResponse>('/api/me');
+    return this.http.get<UserResponse>('/me');
   }
 
   logout(refreshToken: string): Observable<void> {
-    return this.http.post<void>('/api/auth/logout', { refreshToken });
+    return this.http.post<void>('/auth/logout', { refreshToken });
   }
 }
+
+

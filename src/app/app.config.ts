@@ -4,6 +4,8 @@ import { provideHttpClient, withInterceptors } from '@angular/common/http';
 import { routes } from './app.routes';
 import { provideClientHydration } from '@angular/platform-browser';
 import { requestIdInterceptor } from './core/api/interceptors/request-id.interceptor';
+import { baseUrlInterceptor } from './core/api/interceptors/base-url.interceptor';
+import { authInterceptor } from './core/api/interceptors/auth.interceptor';
 import { problemDetailsInterceptor } from './core/api/interceptors/problem-details.interceptor';
 import { SessionStore } from './core/auth/session.store';
 
@@ -12,11 +14,13 @@ export const appConfig: ApplicationConfig = {
     provideBrowserGlobalErrorListeners(),
     provideRouter(routes),
     provideClientHydration(),
-    provideHttpClient(withInterceptors([requestIdInterceptor, problemDetailsInterceptor])),
+    provideHttpClient(withInterceptors([requestIdInterceptor, baseUrlInterceptor, authInterceptor, problemDetailsInterceptor])),
     provideAppInitializer(() => {
       const sessionStore = inject(SessionStore);
       return sessionStore.restoreSession();
     }),
   ]
 };
+
+
 
