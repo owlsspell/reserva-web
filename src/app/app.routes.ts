@@ -6,7 +6,12 @@ import { RegisterComponent } from './features/auth/register.component';
 export const routes: Routes = [
   {
     path: '',
-    loadComponent: () => import('./features/not-found/not-found').then((m) => m.NotFoundComponent),
+    redirectTo: 'resources',
+    pathMatch: 'full',
+  },
+  {
+    path: 'resources',
+    loadComponent: () => import('./features/catalog/catalog.component').then((m) => m.CatalogComponent),
   },
   {
     path: 'register',
@@ -21,3 +26,4 @@ export const routes: Routes = [
     component: NotFoundComponent,
   },
 ];
+
