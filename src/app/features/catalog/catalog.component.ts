@@ -192,7 +192,7 @@ export class CatalogComponent implements OnInit {
   searchQuery = '';
   cityQuery = '';
   typeQuery = '';
-  capacityQuery = '';
+  capacityQuery = '1';
   limitQuery = '20';
   private searchTimeout: ReturnType<typeof setTimeout> | null = null;
 
@@ -201,7 +201,7 @@ export class CatalogComponent implements OnInit {
       this.searchQuery ||
       this.cityQuery ||
       this.typeQuery ||
-      this.capacityQuery ||
+      this.capacityQuery !== '1' ||
       this.limitQuery !== '20'
     );
   }
@@ -212,7 +212,7 @@ export class CatalogComponent implements OnInit {
         const search = params.get('search') ?? undefined;
         const city = params.get('city') ?? undefined;
         const type = params.get('type') ?? undefined;
-        const capacityStr = params.get('capacity') ?? undefined;
+        const capacityStr = params.get('capacity') ?? '1';
         const limitStr = params.get('limit') ?? '20';
 
         this.searchQuery = search ?? '';
@@ -221,13 +221,13 @@ export class CatalogComponent implements OnInit {
         this.capacityQuery = capacityStr ?? '';
         this.limitQuery = limitStr;
 
-        const capacity = capacityStr ? Number(capacityStr) : undefined;
+        const capacity = capacityStr ? Number(capacityStr) : 1;
         const limit = limitStr ? Number(limitStr) : 20;
         void this.facade.loadResources({
           search,
           city,
           type,
-          capacity,
+          capacity: capacity === 1 ? undefined : capacity,
           limit: limit === 20 ? undefined : limit,
         });
       });
@@ -253,7 +253,7 @@ export class CatalogComponent implements OnInit {
         search: this.searchQuery || undefined,
         city: this.cityQuery || undefined,
         type: this.typeQuery || undefined,
-        capacity: this.capacityQuery || undefined,
+        capacity: this.capacityQuery && this.capacityQuery !== '1' ? this.capacityQuery : undefined,
         limit: this.limitQuery && this.limitQuery !== '20' ? this.limitQuery : undefined,
       };
 
@@ -272,7 +272,7 @@ export class CatalogComponent implements OnInit {
     this.searchQuery = '';
     this.cityQuery = '';
     this.typeQuery = '';
-    this.capacityQuery = '';
+    this.capacityQuery = '1';
     this.limitQuery = '20';
 
     void this.router.navigate([], {
