@@ -131,7 +131,7 @@ import { CatalogFacade } from './state/catalog.facade';
       <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
         @for (resource of facade.resources(); track resource.id) {
           <div
-            class="bg-white dark:bg-neutral-800 rounded-lg shadow p-6 border border-neutral-200 dark:border-neutral-700"
+            class="flex flex-col justify-between min-h-24 bg-white dark:bg-neutral-800 rounded-lg shadow p-6 border border-neutral-200 dark:border-neutral-700"
           >
             <div class="flex justify-between items-start mb-2">
               <h2 class="text-xl font-semibold text-neutral-900 dark:text-neutral-100">
@@ -157,7 +157,7 @@ import { CatalogFacade } from './state/catalog.facade';
             </div>
           </div>
         } @empty {
-          @if (!facade.loading()) {
+          @if (!facade.nextCursor() && facade.resources().length > 0 && !facade.loading()) {
             <div class="col-span-full text-center py-12 text-neutral-500">No resources found.</div>
           }
         }
