@@ -1,7 +1,7 @@
 import { Injectable, inject, signal } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 import { CatalogApi } from '../data-access/catalog.api';
-import { ResourceItem, CatalogFilterParams } from '../domain/catalog.model';
+import { ResourceItem, CatalogFilterParams, CatalogListResult } from '../domain/catalog.model';
 import { ErrorPresenter } from '../../../core/errors/error-presenter.service';
 
 @Injectable({ providedIn: 'root' })
@@ -14,24 +14,38 @@ export class CatalogFacade {
   private readonly _loading = signal<boolean>(false);
   private readonly _error = signal<string | null>(null);
   private readonly _filters = signal<CatalogFilterParams>({});
+  private readonly _nextCursor = signal<string | null>(null);
 
   // Public readonly computed signals
   readonly resources = this._resources.asReadonly();
   readonly loading = this._loading.asReadonly();
   readonly error = this._error.asReadonly();
   readonly filters = this._filters.asReadonly();
+  readonly nextCursor = this._nextCursor.asReadonly();
 
-  async loadResources(filters?: CatalogFilterParams): Promise<void> {
+  async loadResources(filters?: CatalogFilterParams, append = false): Promise<void> {
     if (filters) {
       this._filters.set(filters);
+    }
+
+    const currentFilters = { ...this._filters() };
+    if (append && this._nextCursor()) {
+      currentFilters.cursor = this._nextCursor() ?? undefined;
+    } else if (!append) {
+      delete currentFilters.cursor;
     }
 
     this._loading.set(true);
     this._error.set(null);
 
     try {
-      const items = await firstValueFrom(this.catalogApi.listResources(this._filters()));
-      this._resources.set(items);
+      const result: CatalogListResult = await firstValueFrom(this.catalogApi.listResources(currentFilters));
+      if (append) {
+        this._resources.update((current) => [...current, ...result.items]);
+      } else {
+        this._resources.set(result.items);
+      }
+      this._nextCursor.set(result.nextCursor ?? null);
     } catch (err: unknown) {
       const presented = this.errorPresenter.present(err);
       this._error.set(presented.message);
@@ -40,8 +54,13 @@ export class CatalogFacade {
     }
   }
 
+  async loadMore(): Promise<void> {
+    if (this._loading() || !this._nextCursor()) return;
+    await this.loadResources(undefined, true);
+  }
+
   updateFilters(newFilters: Partial<CatalogFilterParams>): void {
-    this._filters.update((current) => ({ ...current, ...newFilters }));
-    void this.loadResources();
+    this._filters.update((current) => ({ ...current, ...newFilters, cursor: undefined }));
+    void this.loadResources(this._filters(), false);
   }
 }

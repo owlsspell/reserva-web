@@ -1,22 +1,54 @@
 import { Component, OnInit, inject, PLATFORM_ID } from '@angular/core';
 import { CommonModule, isPlatformBrowser } from '@angular/common';
+import { ActivatedRoute, Router } from '@angular/router';
+import { FormsModule } from '@angular/forms';
 import { CatalogFacade } from './state/catalog.facade';
 
 @Component({
   selector: 'app-catalog',
   standalone: true,
-  imports: [CommonModule],
+  imports: [CommonModule, FormsModule],
   template: `
     <div class="max-w-7xl mx-auto px-4 py-8">
       <h1 class="text-3xl font-bold tracking-tight text-neutral-900 dark:text-neutral-100 mb-6">
         Catalog of Resources
       </h1>
 
-      @if (facade.loading()) {
-        <div class="flex justify-center items-center py-12">
-          <p class="text-neutral-500">Loading resources...</p>
+      <!-- Filters Section -->
+      <div
+        class="bg-white dark:bg-neutral-800 p-4 rounded-lg shadow mb-6 flex flex-wrap gap-4 items-center"
+      >
+        <div class="flex-1 min-w-50">
+          <label
+            for="search"
+            class="block text-sm font-medium text-neutral-700 dark:text-neutral-300 mb-1"
+            >Search</label
+          >
+          <input
+            id="search"
+            type="text"
+            [(ngModel)]="searchQuery"
+            (ngModelChange)="onSearchChange($event)"
+            placeholder="Search by name..."
+            class="w-full px-3 py-2 border border-neutral-300 dark:border-neutral-700 rounded-md shadow-sm focus:outline-none focus:ring-primary-500 focus:border-primary-500 dark:bg-neutral-900 dark:text-neutral-100 text-sm"
+          />
         </div>
-      }
+        <div class="w-48">
+          <label
+            for="city"
+            class="block text-sm font-medium text-neutral-700 dark:text-neutral-300 mb-1"
+            >City</label
+          >
+          <input
+            id="city"
+            type="text"
+            [(ngModel)]="cityQuery"
+            (ngModelChange)="onCityChange($event)"
+            placeholder="Filter by city..."
+            class="w-full px-3 py-2 border border-neutral-300 dark:border-neutral-700 rounded-md shadow-sm focus:outline-none focus:ring-primary-500 focus:border-primary-500 dark:bg-neutral-900 dark:text-neutral-100 text-sm"
+          />
+        </div>
+      </div>
 
       @if (facade.error()) {
         <div class="p-4 mb-4 bg-red-50 text-red-700 rounded-md border border-red-200" role="alert">
@@ -26,19 +58,25 @@ import { CatalogFacade } from './state/catalog.facade';
 
       <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
         @for (resource of facade.resources(); track resource.id) {
-          <div class="bg-white dark:bg-neutral-800 rounded-lg shadow p-6 border border-neutral-200 dark:border-neutral-700">
+          <div
+            class="bg-white dark:bg-neutral-800 rounded-lg shadow p-6 border border-neutral-200 dark:border-neutral-700"
+          >
             <div class="flex justify-between items-start mb-2">
               <h2 class="text-xl font-semibold text-neutral-900 dark:text-neutral-100">
                 {{ resource.name }}
               </h2>
-              <span class="px-2.5 py-0.5 rounded-full text-xs font-medium bg-primary-100 text-primary-800">
+              <span
+                class="px-2.5 py-0.5 rounded-full text-xs font-medium bg-primary-100 text-primary-800"
+              >
                 {{ resource.type }}
               </span>
             </div>
             <p class="text-neutral-600 dark:text-neutral-300 text-sm mb-4">
               {{ resource.description }}
             </p>
-            <div class="flex justify-between items-center text-sm text-neutral-500 dark:text-neutral-400">
+            <div
+              class="flex justify-between items-center text-sm text-neutral-500 dark:text-neutral-400"
+            >
               <span>📍 {{ resource.city }}</span>
               <span>👥 Cap: {{ resource.capacity }}</span>
               <span class="font-bold text-neutral-900 dark:text-neutral-100">
@@ -48,23 +86,86 @@ import { CatalogFacade } from './state/catalog.facade';
           </div>
         } @empty {
           @if (!facade.loading()) {
-            <div class="col-span-full text-center py-12 text-neutral-500">
-              No resources found.
-            </div>
+            <div class="col-span-full text-center py-12 text-neutral-500">No resources found.</div>
           }
         }
       </div>
+
+      @if (facade.loading()) {
+        <div class="flex justify-center items-center py-12">
+          <p class="text-neutral-500">Loading resources...</p>
+        </div>
+      }
+
+      @if (facade.nextCursor() && !facade.loading()) {
+        <div class="flex justify-center mt-8">
+          <button
+            type="button"
+            (click)="loadMore()"
+            class="px-6 py-2 bg-primary-600 text-white font-medium rounded-md shadow hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
+          >
+            Load More
+          </button>
+        </div>
+      }
     </div>
   `,
 })
 export class CatalogComponent implements OnInit {
   readonly facade = inject(CatalogFacade);
+  private readonly route = inject(ActivatedRoute);
+  private readonly router = inject(Router);
   private readonly platformId = inject(PLATFORM_ID);
+
+  searchQuery = '';
+  cityQuery = '';
+  private searchTimeout: ReturnType<typeof setTimeout> | null = null;
 
   ngOnInit(): void {
     if (isPlatformBrowser(this.platformId)) {
-      void this.facade.loadResources();
+      this.route.queryParamMap.subscribe((params) => {
+        const search = params.get('search') ?? undefined;
+        const city = params.get('city') ?? undefined;
+        this.searchQuery = search ?? '';
+        this.cityQuery = city ?? '';
+        void this.facade.loadResources({ search, city });
+      });
     }
   }
-}
 
+  onSearchChange(value: string): void {
+    if (this.searchTimeout) {
+      clearTimeout(this.searchTimeout);
+    }
+    this.searchTimeout = setTimeout(() => {
+      this.updateUrlAndFilters({ search: value || undefined });
+    }, 300);
+  }
+
+  onCityChange(value: string): void {
+    if (this.searchTimeout) {
+      clearTimeout(this.searchTimeout);
+    }
+    this.searchTimeout = setTimeout(() => {
+      this.updateUrlAndFilters({ city: value || undefined });
+    }, 300);
+  }
+
+  private updateUrlAndFilters(newParams: { search?: string; city?: string }): void {
+    const currentParams = {
+      search: this.searchQuery || undefined,
+      city: this.cityQuery || undefined,
+      ...newParams,
+    };
+    console.log('currentParams', currentParams);
+    void this.router.navigate([], {
+      relativeTo: this.route,
+      queryParams: currentParams,
+      queryParamsHandling: 'merge',
+    });
+  }
+
+  loadMore(): void {
+    void this.facade.loadMore();
+  }
+}

@@ -17,3 +17,9 @@ export interface CatalogFilterParams {
   cursor?: string;
   limit?: number;
 }
+
+export interface CatalogListResult {
+  items: ResourceItem[];
+  nextCursor?: string;
+}
+
