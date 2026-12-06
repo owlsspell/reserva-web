@@ -27,8 +27,8 @@ import { CatalogFacade } from './state/catalog.facade';
           <input
             id="search"
             type="text"
-            [(ngModel)]="searchQuery"
-            (ngModelChange)="onSearchChange($event)"
+            [ngModel]="searchQuery"
+            (ngModelChange)="onFilterChange('search', $event)"
             placeholder="Search by name..."
             class="w-full px-3 py-2 border border-neutral-300 dark:border-neutral-700 rounded-md shadow-sm focus:outline-none focus:ring-primary-500 focus:border-primary-500 dark:bg-neutral-900 dark:text-neutral-100 text-sm"
           />
@@ -42,9 +42,43 @@ import { CatalogFacade } from './state/catalog.facade';
           <input
             id="city"
             type="text"
-            [(ngModel)]="cityQuery"
-            (ngModelChange)="onCityChange($event)"
+            [ngModel]="cityQuery"
+            (ngModelChange)="onFilterChange('city', $event)"
             placeholder="Filter by city..."
+            class="w-full px-3 py-2 border border-neutral-300 dark:border-neutral-700 rounded-md shadow-sm focus:outline-none focus:ring-primary-500 focus:border-primary-500 dark:bg-neutral-900 dark:text-neutral-100 text-sm"
+          />
+        </div>
+        <div class="w-48">
+          <label
+            for="type"
+            class="block text-sm font-medium text-neutral-700 dark:text-neutral-300 mb-1"
+            >Type</label
+          >
+          <select
+            id="type"
+            [ngModel]="typeQuery"
+            (ngModelChange)="onFilterChange('type', $event)"
+            class="w-full px-3 py-2 border border-neutral-300 dark:border-neutral-700 rounded-md shadow-sm focus:outline-none focus:ring-primary-500 focus:border-primary-500 dark:bg-neutral-900 dark:text-neutral-100 text-sm"
+          >
+            <option value="">All Types</option>
+            <option value="room">Room</option>
+            <option value="desk">Desk</option>
+            <option value="court">Court</option>
+          </select>
+        </div>
+        <div class="w-48">
+          <label
+            for="capacity"
+            class="block text-sm font-medium text-neutral-700 dark:text-neutral-300 mb-1"
+            >Min Capacity</label
+          >
+          <input
+            id="capacity"
+            type="number"
+            min="1"
+            [ngModel]="capacityQuery"
+            (ngModelChange)="onFilterChange('capacity', $event)"
+            placeholder="Min capacity..."
             class="w-full px-3 py-2 border border-neutral-300 dark:border-neutral-700 rounded-md shadow-sm focus:outline-none focus:ring-primary-500 focus:border-primary-500 dark:bg-neutral-900 dark:text-neutral-100 text-sm"
           />
         </div>
@@ -119,6 +153,8 @@ export class CatalogComponent implements OnInit {
 
   searchQuery = '';
   cityQuery = '';
+  typeQuery = '';
+  capacityQuery = '';
   private searchTimeout: ReturnType<typeof setTimeout> | null = null;
 
   ngOnInit(): void {
@@ -126,43 +162,44 @@ export class CatalogComponent implements OnInit {
       this.route.queryParamMap.subscribe((params) => {
         const search = params.get('search') ?? undefined;
         const city = params.get('city') ?? undefined;
+        const type = params.get('type') ?? undefined;
+        const capacityStr = params.get('capacity') ?? undefined;
+
         this.searchQuery = search ?? '';
         this.cityQuery = city ?? '';
-        void this.facade.loadResources({ search, city });
+        this.typeQuery = type ?? '';
+        this.capacityQuery = capacityStr ?? '';
+
+        const capacity = capacityStr ? Number(capacityStr) : undefined;
+        void this.facade.loadResources({ search, city, type, capacity });
       });
     }
   }
 
-  onSearchChange(value: string): void {
+  onFilterChange(field: 'search' | 'city' | 'type' | 'capacity', value: string | number): void {
     if (this.searchTimeout) {
       clearTimeout(this.searchTimeout);
     }
-    this.searchTimeout = setTimeout(() => {
-      this.updateUrlAndFilters({ search: value || undefined });
-    }, 300);
-  }
 
-  onCityChange(value: string): void {
-    if (this.searchTimeout) {
-      clearTimeout(this.searchTimeout);
-    }
-    this.searchTimeout = setTimeout(() => {
-      this.updateUrlAndFilters({ city: value || undefined });
-    }, 300);
-  }
+    if (field === 'search') this.searchQuery = String(value);
+    if (field === 'city') this.cityQuery = String(value);
+    if (field === 'type') this.typeQuery = String(value);
+    if (field === 'capacity') this.capacityQuery = String(value);
 
-  private updateUrlAndFilters(newParams: { search?: string; city?: string }): void {
-    const currentParams = {
-      search: this.searchQuery || undefined,
-      city: this.cityQuery || undefined,
-      ...newParams,
-    };
-    console.log('currentParams', currentParams);
-    void this.router.navigate([], {
-      relativeTo: this.route,
-      queryParams: currentParams,
-      queryParamsHandling: 'merge',
-    });
+    this.searchTimeout = setTimeout(() => {
+      const currentParams = {
+        search: this.searchQuery || undefined,
+        city: this.cityQuery || undefined,
+        type: this.typeQuery || undefined,
+        capacity: this.capacityQuery || undefined,
+      };
+
+      void this.router.navigate([], {
+        relativeTo: this.route,
+        queryParams: currentParams,
+        queryParamsHandling: 'merge',
+      });
+    }, 300);
   }
 
   loadMore(): void {

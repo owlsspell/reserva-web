@@ -17,7 +17,7 @@ export class CatalogApi {
     let params = new HttpParams();
     if (filters.type) params = params.set('type', filters.type);
     if (filters.city) params = params.set('city', filters.city);
-    if (filters.capacity) params = params.set('capacity', filters.capacity.toString());
+    if (filters.capacity) params = params.set('minCapacity', filters.capacity.toString());
     if (filters.search) params = params.set('q', filters.search);
     if (filters.cursor) params = params.set('cursor', filters.cursor);
     if (filters.limit) params = params.set('limit', filters.limit.toString());
