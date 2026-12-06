@@ -82,6 +82,26 @@ import { CatalogFacade } from './state/catalog.facade';
             class="w-full px-3 py-2 border border-neutral-300 dark:border-neutral-700 rounded-md shadow-sm focus:outline-none focus:ring-primary-500 focus:border-primary-500 dark:bg-neutral-900 dark:text-neutral-100 text-sm"
           />
         </div>
+
+        <div class="w-48">
+          <label
+            for="limit"
+            class="block text-sm font-medium text-neutral-700 dark:text-neutral-300 mb-1"
+            >Limit</label
+          >
+          <select
+            id="limit"
+            [ngModel]="limitQuery"
+            (ngModelChange)="onFilterChange('limit', $event)"
+            class="w-full px-3 py-2 border border-neutral-300 dark:border-neutral-700 rounded-md shadow-sm focus:outline-none focus:ring-primary-500 focus:border-primary-500 dark:bg-neutral-900 dark:text-neutral-100 text-sm"
+          >
+            <option value="5">5</option>
+            <option value="10">10</option>
+            <option value="20">20</option>
+            <option value="50">50</option>
+            <option value="100">100</option>
+          </select>
+        </div>
       </div>
 
       @if (facade.error()) {
@@ -136,7 +156,7 @@ import { CatalogFacade } from './state/catalog.facade';
           <button
             type="button"
             (click)="loadMore()"
-            class="px-6 py-2 bg-primary-600 text-white font-medium rounded-md shadow hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
+            class="px-6 py-2 bg-primary-600 font-medium rounded-md shadow hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
           >
             Load More
           </button>
@@ -155,6 +175,7 @@ export class CatalogComponent implements OnInit {
   cityQuery = '';
   typeQuery = '';
   capacityQuery = '';
+  limitQuery = '20';
   private searchTimeout: ReturnType<typeof setTimeout> | null = null;
 
   ngOnInit(): void {
@@ -164,19 +185,31 @@ export class CatalogComponent implements OnInit {
         const city = params.get('city') ?? undefined;
         const type = params.get('type') ?? undefined;
         const capacityStr = params.get('capacity') ?? undefined;
+        const limitStr = params.get('limit') ?? '20';
 
         this.searchQuery = search ?? '';
         this.cityQuery = city ?? '';
         this.typeQuery = type ?? '';
         this.capacityQuery = capacityStr ?? '';
+        this.limitQuery = limitStr;
 
         const capacity = capacityStr ? Number(capacityStr) : undefined;
-        void this.facade.loadResources({ search, city, type, capacity });
+        const limit = limitStr ? Number(limitStr) : 20;
+        void this.facade.loadResources({
+          search,
+          city,
+          type,
+          capacity,
+          limit: limit === 20 ? undefined : limit,
+        });
       });
     }
   }
 
-  onFilterChange(field: 'search' | 'city' | 'type' | 'capacity', value: string | number): void {
+  onFilterChange(
+    field: 'search' | 'city' | 'type' | 'capacity' | 'limit',
+    value: string | number,
+  ): void {
     if (this.searchTimeout) {
       clearTimeout(this.searchTimeout);
     }
@@ -185,6 +218,7 @@ export class CatalogComponent implements OnInit {
     if (field === 'city') this.cityQuery = String(value);
     if (field === 'type') this.typeQuery = String(value);
     if (field === 'capacity') this.capacityQuery = String(value);
+    if (field === 'limit') this.limitQuery = String(value);
 
     this.searchTimeout = setTimeout(() => {
       const currentParams = {
@@ -192,6 +226,7 @@ export class CatalogComponent implements OnInit {
         city: this.cityQuery || undefined,
         type: this.typeQuery || undefined,
         capacity: this.capacityQuery || undefined,
+        limit: this.limitQuery && this.limitQuery !== '20' ? this.limitQuery : undefined,
       };
 
       void this.router.navigate([], {
