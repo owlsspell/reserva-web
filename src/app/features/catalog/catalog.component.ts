@@ -16,91 +16,109 @@ import { CatalogFacade } from './state/catalog.facade';
 
       <!-- Filters Section -->
       <div
-        class="bg-white dark:bg-neutral-800 p-4 rounded-lg shadow mb-6 flex flex-wrap gap-4 items-center"
+        class="bg-white dark:bg-neutral-800 p-5 rounded-xl shadow-sm border border-neutral-200 dark:border-neutral-700 mb-8"
       >
-        <div class="flex-1 min-w-50">
-          <label
-            for="search"
-            class="block text-sm font-medium text-neutral-700 dark:text-neutral-300 mb-1"
-            >Search</label
+        <div class="flex justify-between items-center mb-4">
+          <h2
+            class="text-base font-semibold text-neutral-900 dark:text-neutral-100 flex items-center gap-2"
           >
-          <input
-            id="search"
-            type="text"
-            [ngModel]="searchQuery"
-            (ngModelChange)="onFilterChange('search', $event)"
-            placeholder="Search by name..."
-            class="w-full px-3 py-2 border border-neutral-300 dark:border-neutral-700 rounded-md shadow-sm focus:outline-none focus:ring-primary-500 focus:border-primary-500 dark:bg-neutral-900 dark:text-neutral-100 text-sm"
-          />
-        </div>
-        <div class="w-48">
-          <label
-            for="city"
-            class="block text-sm font-medium text-neutral-700 dark:text-neutral-300 mb-1"
-            >City</label
-          >
-          <input
-            id="city"
-            type="text"
-            [ngModel]="cityQuery"
-            (ngModelChange)="onFilterChange('city', $event)"
-            placeholder="Filter by city..."
-            class="w-full px-3 py-2 border border-neutral-300 dark:border-neutral-700 rounded-md shadow-sm focus:outline-none focus:ring-primary-500 focus:border-primary-500 dark:bg-neutral-900 dark:text-neutral-100 text-sm"
-          />
-        </div>
-        <div class="w-48">
-          <label
-            for="type"
-            class="block text-sm font-medium text-neutral-700 dark:text-neutral-300 mb-1"
-            >Type</label
-          >
-          <select
-            id="type"
-            [ngModel]="typeQuery"
-            (ngModelChange)="onFilterChange('type', $event)"
-            class="w-full px-3 py-2 border border-neutral-300 dark:border-neutral-700 rounded-md shadow-sm focus:outline-none focus:ring-primary-500 focus:border-primary-500 dark:bg-neutral-900 dark:text-neutral-100 text-sm"
-          >
-            <option value="">All Types</option>
-            <option value="room">Room</option>
-            <option value="desk">Desk</option>
-            <option value="court">Court</option>
-          </select>
-        </div>
-        <div class="w-48">
-          <label
-            for="capacity"
-            class="block text-sm font-medium text-neutral-700 dark:text-neutral-300 mb-1"
-            >Min Capacity</label
-          >
-          <input
-            id="capacity"
-            type="number"
-            min="1"
-            [ngModel]="capacityQuery"
-            (ngModelChange)="onFilterChange('capacity', $event)"
-            placeholder="Min capacity..."
-            class="w-full px-3 py-2 border border-neutral-300 dark:border-neutral-700 rounded-md shadow-sm focus:outline-none focus:ring-primary-500 focus:border-primary-500 dark:bg-neutral-900 dark:text-neutral-100 text-sm"
-          />
+            <span>🔍</span> Filter Resources
+          </h2>
+          @if (hasActiveFilters) {
+            <button
+              type="button"
+              (click)="resetFilters()"
+              class="text-xs font-medium text-primary-600 dark:text-primary-400 hover:text-primary-700 dark:hover:text-primary-300 transition-colors underline cursor-pointer"
+            >
+              Clear all filters
+            </button>
+          }
         </div>
 
-        <div class="w-48">
-          <label
-            for="limit"
-            class="block text-sm font-medium text-neutral-700 dark:text-neutral-300 mb-1"
-            >Limit</label
-          >
-          <select
-            id="limit"
-            [ngModel]="limitQuery"
-            (ngModelChange)="onFilterChange('limit', $event)"
-            class="w-full px-3 py-2 border border-neutral-300 dark:border-neutral-700 rounded-md shadow-sm focus:outline-none focus:ring-primary-500 focus:border-primary-500 dark:bg-neutral-900 dark:text-neutral-100 text-sm"
-          >
-            <option value="5">5</option>
-            <option value="10">10</option>
-            <option value="20">20</option>
-            <option value="50">50</option>
-            <option value="100">100</option>
-          </select>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 xl:grid-cols-5 gap-4 items-end">
+          <div class="sm:col-span-2 lg:col-span-2 xl:col-span-1">
+            <label
+              for="search"
+              class="block text-xs font-semibold text-neutral-600 dark:text-neutral-400 uppercase tracking-wider mb-1"
+              >Search</label
+            >
+            <input
+              id="search"
+              type="text"
+              [ngModel]="searchQuery"
+              (ngModelChange)="onFilterChange('search', $event)"
+              placeholder="Search by name..."
+              class="w-full px-3 py-2 border border-neutral-300 dark:border-neutral-700 rounded-lg shadow-sm focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-primary-500 dark:bg-neutral-900 dark:text-neutral-100 text-sm transition-colors"
+            />
+          </div>
+          <div>
+            <label
+              for="city"
+              class="block text-xs font-semibold text-neutral-600 dark:text-neutral-400 uppercase tracking-wider mb-1"
+              >City</label
+            >
+            <input
+              id="city"
+              type="text"
+              [ngModel]="cityQuery"
+              (ngModelChange)="onFilterChange('city', $event)"
+              placeholder="Filter by city..."
+              class="w-full px-3 py-2 border border-neutral-300 dark:border-neutral-700 rounded-lg shadow-sm focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-primary-500 dark:bg-neutral-900 dark:text-neutral-100 text-sm transition-colors"
+            />
+          </div>
+          <div>
+            <label
+              for="type"
+              class="block text-xs font-semibold text-neutral-600 dark:text-neutral-400 uppercase tracking-wider mb-1"
+              >Type</label
+            >
+            <select
+              id="type"
+              [ngModel]="typeQuery"
+              (ngModelChange)="onFilterChange('type', $event)"
+              class="w-full px-3 py-2 border border-neutral-300 dark:border-neutral-700 rounded-lg shadow-sm focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-primary-500 dark:bg-neutral-900 dark:text-neutral-100 text-sm transition-colors"
+            >
+              <option value="">All Types</option>
+              <option value="room">Room</option>
+              <option value="desk">Desk</option>
+              <option value="court">Court</option>
+            </select>
+          </div>
+          <div>
+            <label
+              for="capacity"
+              class="block text-xs font-semibold text-neutral-600 dark:text-neutral-400 uppercase tracking-wider mb-1"
+              >Min Capacity</label
+            >
+            <input
+              id="capacity"
+              type="number"
+              min="1"
+              [ngModel]="capacityQuery"
+              (ngModelChange)="onFilterChange('capacity', $event)"
+              placeholder="Min capacity..."
+              class="w-full px-3 py-2 border border-neutral-300 dark:border-neutral-700 rounded-lg shadow-sm focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-primary-500 dark:bg-neutral-900 dark:text-neutral-100 text-sm transition-colors"
+            />
+          </div>
+          <div>
+            <label
+              for="limit"
+              class="block text-xs font-semibold text-neutral-600 dark:text-neutral-400 uppercase tracking-wider mb-1"
+              >Per Page</label
+            >
+            <select
+              id="limit"
+              [ngModel]="limitQuery"
+              (ngModelChange)="onFilterChange('limit', $event)"
+              class="w-full px-3 py-2 border border-neutral-300 dark:border-neutral-700 rounded-lg shadow-sm focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-primary-500 dark:bg-neutral-900 dark:text-neutral-100 text-sm transition-colors"
+            >
+              <option value="5">5</option>
+              <option value="10">10</option>
+              <option value="20">20</option>
+              <option value="50">50</option>
+              <option value="100">100</option>
+            </select>
+          </div>
         </div>
       </div>
 
@@ -178,6 +196,16 @@ export class CatalogComponent implements OnInit {
   limitQuery = '20';
   private searchTimeout: ReturnType<typeof setTimeout> | null = null;
 
+  get hasActiveFilters(): boolean {
+    return !!(
+      this.searchQuery ||
+      this.cityQuery ||
+      this.typeQuery ||
+      this.capacityQuery ||
+      this.limitQuery !== '20'
+    );
+  }
+
   ngOnInit(): void {
     if (isPlatformBrowser(this.platformId)) {
       this.route.queryParamMap.subscribe((params) => {
@@ -235,6 +263,29 @@ export class CatalogComponent implements OnInit {
         queryParamsHandling: 'merge',
       });
     }, 300);
+  }
+
+  resetFilters(): void {
+    if (this.searchTimeout) {
+      clearTimeout(this.searchTimeout);
+    }
+    this.searchQuery = '';
+    this.cityQuery = '';
+    this.typeQuery = '';
+    this.capacityQuery = '';
+    this.limitQuery = '20';
+
+    void this.router.navigate([], {
+      relativeTo: this.route,
+      queryParams: {
+        search: null,
+        city: null,
+        type: null,
+        capacity: null,
+        limit: null,
+      },
+      queryParamsHandling: 'merge',
+    });
   }
 
   loadMore(): void {
