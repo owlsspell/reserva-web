@@ -6,15 +6,15 @@
   --font-display: 'Manrope Variable', 'Inter Variable', system-ui, sans-serif;
 
   /* surfaces and text */
-  --color-bg: #f8fafc;
+  --color-bg: #a0e0ef;
   --color-surface: #ffffff;
-  --color-border: #e2e8f0;
-  --color-text: #0f172a;
-  --color-text-muted: #475569;
+  --color-border: #60c1e5;
+  --color-text: #1b365d;
+  --color-text-muted: #005a9c;
 
-  /* brand (teal) */
-  --color-primary: #0f766e;
-  --color-primary-hover: #115e59;
+  /* brand */
+  --color-primary: #005a9c;
+  --color-primary-hover: #1b365d;
   --color-on-primary: #ffffff;
 
   /* time pressure (amber) */
@@ -22,11 +22,11 @@
   --color-hold-bg: #fffbeb;
 
   /* status */
-  --color-success: #15803d;
+  --color-success: #005a9c;
   --color-danger: #b91c1c;
-  --color-info: #1d4ed8;
+  --color-info: #1b365d;
 
-  --color-focus: #2563eb;
+  --color-focus: #005a9c;
 
   --radius-sm: 6px;
   --radius-md: 10px;
@@ -37,8 +37,8 @@
   --space-4: 16px;
   --space-6: 24px;
   --space-8: 32px;
-  --shadow-sm: 0 1px 2px rgb(15 23 42 / 0.08);
-  --shadow-md: 0 4px 12px rgb(15 23 42 / 0.10);
+  --shadow-sm: 0 1px 2px rgb(27 54 93 / 0.1);
+  --shadow-md: 0 4px 12px rgb(27 54 93 / 0.15);
 }
 
 @media (prefers-color-scheme: dark) {
