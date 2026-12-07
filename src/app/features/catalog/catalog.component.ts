@@ -1,13 +1,13 @@
 import { Component, OnInit, inject, PLATFORM_ID } from '@angular/core';
 import { CommonModule, isPlatformBrowser } from '@angular/common';
-import { ActivatedRoute, Router } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { CatalogFacade } from './state/catalog.facade';
 
 @Component({
   selector: 'app-catalog',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, RouterLink],
   template: `
     <div class="max-w-7xl mx-auto px-4 py-8">
       <h1 class="text-3xl font-bold tracking-tight text-text mb-6">
@@ -131,7 +131,8 @@ import { CatalogFacade } from './state/catalog.facade';
       <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
         @for (resource of facade.resources(); track resource.id) {
           <div
-            class="flex flex-col justify-between min-h-24 bg-surface rounded-lg shadow p-6 border border-border"
+            [routerLink]="['/resources', resource.id]"
+            class="flex flex-col justify-between min-h-24 bg-surface rounded-lg shadow p-6 border border-border cursor-pointer hover:border-primary transition-colors"
           >
             <div class="flex justify-between items-start mb-2">
               <h2 class="text-xl font-semibold text-text">

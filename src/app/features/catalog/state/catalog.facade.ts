@@ -11,6 +11,7 @@ export class CatalogFacade {
 
   // Private state signals
   private readonly _resources = signal<ResourceItem[]>([]);
+  private readonly _selectedResource = signal<ResourceItem | null>(null);
   private readonly _loading = signal<boolean>(false);
   private readonly _error = signal<string | null>(null);
   private readonly _filters = signal<CatalogFilterParams>({});
@@ -18,6 +19,7 @@ export class CatalogFacade {
 
   // Public readonly computed signals
   readonly resources = this._resources.asReadonly();
+  readonly selectedResource = this._selectedResource.asReadonly();
   readonly loading = this._loading.asReadonly();
   readonly error = this._error.asReadonly();
   readonly filters = this._filters.asReadonly();
@@ -46,6 +48,20 @@ export class CatalogFacade {
         this._resources.set(result.items);
       }
       this._nextCursor.set(result.nextCursor ?? null);
+    } catch (err: unknown) {
+      const presented = this.errorPresenter.present(err);
+      this._error.set(presented.message);
+    } finally {
+      this._loading.set(false);
+    }
+  }
+
+  async loadResourceDetails(id: string): Promise<void> {
+    this._loading.set(true);
+    this._error.set(null);
+    try {
+      const resource = await firstValueFrom(this.catalogApi.getResourceDetails(id));
+      this._selectedResource.set(resource);
     } catch (err: unknown) {
       const presented = this.errorPresenter.present(err);
       this._error.set(presented.message);
