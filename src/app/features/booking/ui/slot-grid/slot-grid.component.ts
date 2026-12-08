@@ -1,4 +1,11 @@
-import { ChangeDetectionStrategy, Component, ElementRef, inject, input, output } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  ElementRef,
+  inject,
+  input,
+  output,
+} from '@angular/core';
 import { TimeSlot } from '../../domain/booking.model';
 
 @Component({
@@ -50,7 +57,9 @@ export class SlotGridComponent {
   private readonly elementRef = inject<ElementRef<HTMLElement>>(ElementRef);
 
   protected handleKeydown(event: KeyboardEvent, currentIndex: number): void {
-    const buttons = Array.from(this.elementRef.nativeElement.querySelectorAll('button')) as HTMLButtonElement[];
+    const buttons = Array.from(
+      this.elementRef.nativeElement.querySelectorAll('button'),
+    ) as HTMLButtonElement[];
     if (buttons.length === 0) return;
 
     let targetIndex: number;
@@ -81,4 +90,3 @@ export class SlotGridComponent {
     buttons[targetIndex]?.focus();
   }
 }
-

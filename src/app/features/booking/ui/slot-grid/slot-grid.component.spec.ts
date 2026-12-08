@@ -44,4 +44,24 @@ describe('SlotGridComponent', () => {
     buttons[1].click();
     expect(emittedSlot).toBeNull();
   });
+
+  it('should navigate focus to the next slot on ArrowRight keydown', () => {
+    const multipleSlots: TimeSlot[] = [
+      { startsAt: '2026-06-01T10:00:00Z', endsAt: '2026-06-01T11:00:00Z', available: true, label: '10:00 - 11:00' },
+      { startsAt: '2026-06-01T11:00:00Z', endsAt: '2026-06-01T12:00:00Z', available: true, label: '11:00 - 12:00' },
+    ];
+    fixture.componentRef.setInput('slots', multipleSlots);
+    fixture.detectChanges();
+
+    const buttons = fixture.nativeElement.querySelectorAll('button');
+    buttons[0].focus();
+    expect(document.activeElement).toBe(buttons[0]);
+
+    const event = new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true });
+    buttons[0].dispatchEvent(event);
+    fixture.detectChanges();
+
+    expect(document.activeElement).toBe(buttons[1]);
+  });
 });
+
