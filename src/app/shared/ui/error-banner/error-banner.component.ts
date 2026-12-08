@@ -23,8 +23,7 @@ import { PresentedError } from '../../../core/errors/error-presenter.service';
                 @for (field of objectKeys(fieldErrors); track field) {
                   @for (err of fieldErrors[field]; track err) {
                     <li>
-                      <span class="font-medium text-text">{{ field }}</span
-                      >: {{ err }}
+                      <span class="font-medium text-text">{{ field }}</span>: {{ err }}
                     </li>
                   }
                 }

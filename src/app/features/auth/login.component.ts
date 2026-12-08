@@ -33,7 +33,9 @@ import { ErrorPresenter } from '../../core/errors/error-presenter.service';
         </div>
 
         <div>
-          <label for="password" class="block text-sm font-medium text-zinc-700 dark:text-zinc-300 mb-1"
+          <label
+            for="password"
+            class="block text-sm font-medium text-zinc-700 dark:text-zinc-300 mb-1"
             >Password</label
           >
           <input
@@ -96,4 +98,3 @@ export class LoginComponent {
     }
   }
 }
-

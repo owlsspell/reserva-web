@@ -8,8 +8,18 @@ describe('SlotGridComponent', () => {
   let component: SlotGridComponent;
 
   const mockSlots: TimeSlot[] = [
-    { startsAt: '2026-06-01T10:00:00Z', endsAt: '2026-06-01T11:00:00Z', available: true, label: '10:00 - 11:00' },
-    { startsAt: '2026-06-01T11:00:00Z', endsAt: '2026-06-01T12:00:00Z', available: false, label: '11:00 - 12:00' },
+    {
+      startsAt: '2026-06-01T10:00:00Z',
+      endsAt: '2026-06-01T11:00:00Z',
+      available: true,
+      label: '10:00 - 11:00',
+    },
+    {
+      startsAt: '2026-06-01T11:00:00Z',
+      endsAt: '2026-06-01T12:00:00Z',
+      available: false,
+      label: '11:00 - 12:00',
+    },
   ];
 
   beforeEach(async () => {
@@ -47,8 +57,18 @@ describe('SlotGridComponent', () => {
 
   it('should navigate focus to the next slot on ArrowRight keydown', () => {
     const multipleSlots: TimeSlot[] = [
-      { startsAt: '2026-06-01T10:00:00Z', endsAt: '2026-06-01T11:00:00Z', available: true, label: '10:00 - 11:00' },
-      { startsAt: '2026-06-01T11:00:00Z', endsAt: '2026-06-01T12:00:00Z', available: true, label: '11:00 - 12:00' },
+      {
+        startsAt: '2026-06-01T10:00:00Z',
+        endsAt: '2026-06-01T11:00:00Z',
+        available: true,
+        label: '10:00 - 11:00',
+      },
+      {
+        startsAt: '2026-06-01T11:00:00Z',
+        endsAt: '2026-06-01T12:00:00Z',
+        available: true,
+        label: '11:00 - 12:00',
+      },
     ];
     fixture.componentRef.setInput('slots', multipleSlots);
     fixture.detectChanges();
@@ -64,4 +84,3 @@ describe('SlotGridComponent', () => {
     expect(document.activeElement).toBe(buttons[1]);
   });
 });
-

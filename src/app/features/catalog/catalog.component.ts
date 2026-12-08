@@ -12,9 +12,7 @@ import { ErrorBannerComponent } from '../../shared/ui/error-banner/error-banner.
   imports: [CommonModule, CatalogFiltersComponent, ResourceCardComponent, ErrorBannerComponent],
   template: `
     <div class="max-w-7xl mx-auto px-4 py-8">
-      <h1 class="text-3xl font-bold tracking-tight text-text mb-6">
-        Catalog of Resources
-      </h1>
+      <h1 class="text-3xl font-bold tracking-tight text-text mb-6">Catalog of Resources</h1>
 
       <app-catalog-filters
         [searchQuery]="searchQuery"
@@ -170,4 +168,3 @@ export class CatalogComponent implements OnInit {
     void this.facade.loadMore();
   }
 }
-

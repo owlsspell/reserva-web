@@ -11,7 +11,11 @@ export const problemDetailsInterceptor: HttpInterceptorFn = (req, next) => {
         }
 
         const errorBody = error.error as ProblemDetails | string | null;
-        if (errorBody && typeof errorBody === 'object' && ('title' in errorBody || 'status' in errorBody)) {
+        if (
+          errorBody &&
+          typeof errorBody === 'object' &&
+          ('title' in errorBody || 'status' in errorBody)
+        ) {
           return throwError(() => new ApiError(errorBody));
         }
 
@@ -22,10 +26,10 @@ export const problemDetailsInterceptor: HttpInterceptorFn = (req, next) => {
               title: error.statusText || 'Error',
               detail: typeof errorBody === 'string' ? errorBody : error.message,
               code: 'HTTP_ERROR',
-            })
+            }),
         );
       }
       return throwError(() => error);
-    })
+    }),
   );
 };

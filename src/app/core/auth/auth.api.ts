@@ -33,5 +33,3 @@ export class AuthApi {
     return this.http.post<void>('/auth/logout', { refreshToken });
   }
 }
-
-

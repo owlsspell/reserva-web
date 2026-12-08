@@ -43,7 +43,7 @@ describe('problemDetailsInterceptor', () => {
         errors: { email: ['Invalid email format'] },
         traceId: '12345',
       },
-      { status: 400, statusText: 'Bad Request' }
+      { status: 400, statusText: 'Bad Request' },
     );
 
     expect(caughtError).toBeInstanceOf(ApiError);

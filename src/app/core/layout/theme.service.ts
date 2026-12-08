@@ -9,7 +9,7 @@ export type Theme = 'light' | 'dark';
 export class ThemeService {
   private readonly document = inject(DOCUMENT);
   private readonly platformId = inject(PLATFORM_ID);
-  
+
   readonly currentTheme = signal<Theme>(this.getInitialTheme());
 
   constructor() {

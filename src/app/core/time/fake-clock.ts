@@ -28,4 +28,3 @@ export class FakeClock extends Clock {
     this.currentTime = new Date(this.currentTime.getTime() + ms);
   }
 }
-

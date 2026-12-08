@@ -22,4 +22,3 @@ export interface CatalogListResult {
   items: ResourceItem[];
   nextCursor?: string;
 }
-

@@ -42,7 +42,6 @@ describe('SessionStore', () => {
     sessionStorage.clear();
   });
 
-
   afterEach(() => {
     httpMock.verify();
     TestBed.resetTestingModule();
@@ -104,4 +103,3 @@ describe('SessionStore', () => {
     expect(tokenStorage.getRefreshToken()).toBeNull();
   });
 });
-

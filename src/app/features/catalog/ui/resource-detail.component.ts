@@ -92,4 +92,3 @@ export class ResourceDetailComponent implements OnInit {
     void this.facade.loadResourceDetails(this.id());
   }
 }
-

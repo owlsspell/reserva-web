@@ -11,11 +11,15 @@ export const routes: Routes = [
   },
   {
     path: 'resources',
-    loadComponent: () => import('./features/catalog/catalog.component').then((m) => m.CatalogComponent),
+    loadComponent: () =>
+      import('./features/catalog/catalog.component').then((m) => m.CatalogComponent),
   },
   {
     path: 'resources/:id',
-    loadComponent: () => import('./features/catalog/ui/resource-detail.component').then((m) => m.ResourceDetailComponent),
+    loadComponent: () =>
+      import('./features/catalog/ui/resource-detail.component').then(
+        (m) => m.ResourceDetailComponent,
+      ),
   },
   {
     path: 'register',
@@ -30,4 +34,3 @@ export const routes: Routes = [
     component: NotFoundComponent,
   },
 ];
-

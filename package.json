@@ -11,6 +11,8 @@
     "verify": "pnpm lint && pnpm typecheck && pnpm test && pnpm build",
     "lint": "ng lint",
     "lint:fix": "ng lint --fix",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
     "typecheck": "tsc --noEmit",
     "api:types": "openapi-typescript ../reserva-backend/openapi.json -o src/app/core/api/generated/schema.d.ts"
   },

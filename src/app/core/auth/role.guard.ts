@@ -14,5 +14,3 @@ export const roleGuard = (requiredRole: string): CanActivateFn => {
     return router.createUrlTree(['/']);
   };
 };
-
-

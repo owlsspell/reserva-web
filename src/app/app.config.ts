@@ -1,4 +1,9 @@
-import { ApplicationConfig, provideAppInitializer, provideBrowserGlobalErrorListeners, inject } from '@angular/core';
+import {
+  ApplicationConfig,
+  provideAppInitializer,
+  provideBrowserGlobalErrorListeners,
+  inject,
+} from '@angular/core';
 import { provideRouter, withComponentInputBinding } from '@angular/router';
 import { provideHttpClient, withInterceptors } from '@angular/common/http';
 import { routes } from './app.routes';
@@ -14,13 +19,17 @@ export const appConfig: ApplicationConfig = {
     provideBrowserGlobalErrorListeners(),
     provideRouter(routes, withComponentInputBinding()),
     provideClientHydration(),
-    provideHttpClient(withInterceptors([requestIdInterceptor, baseUrlInterceptor, authInterceptor, problemDetailsInterceptor])),
+    provideHttpClient(
+      withInterceptors([
+        requestIdInterceptor,
+        baseUrlInterceptor,
+        authInterceptor,
+        problemDetailsInterceptor,
+      ]),
+    ),
     provideAppInitializer(() => {
       const sessionStore = inject(SessionStore);
       return sessionStore.restoreSession();
     }),
-  ]
+  ],
 };
-
-
-

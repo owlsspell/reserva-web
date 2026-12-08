@@ -41,7 +41,9 @@ export class CatalogFacade {
     this._error.set(null);
 
     try {
-      const result: CatalogListResult = await firstValueFrom(this.catalogApi.listResources(currentFilters));
+      const result: CatalogListResult = await firstValueFrom(
+        this.catalogApi.listResources(currentFilters),
+      );
       if (append) {
         this._resources.update((current) => [...current, ...result.items]);
       } else {
@@ -80,4 +82,3 @@ export class CatalogFacade {
     void this.loadResources(this._filters(), false);
   }
 }
-

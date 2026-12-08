@@ -24,4 +24,3 @@ export interface Booking {
   status: 'held' | 'confirmed' | 'cancelled' | 'expired';
   holdExpiresAt?: string;
 }
-

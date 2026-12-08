@@ -24,7 +24,7 @@ describe('authGuard', () => {
 
   it('should redirect to login if user is not authenticated', () => {
     const result = TestBed.runInInjectionContext(() =>
-      authGuard({} as ActivatedRouteSnapshot, { url: '/protected' } as RouterStateSnapshot)
+      authGuard({} as ActivatedRouteSnapshot, { url: '/protected' } as RouterStateSnapshot),
     );
     expect(result).toBeInstanceOf(UrlTree);
   });
@@ -39,14 +39,12 @@ describe('authGuard', () => {
         createdAt: '2026-01-01T00:00:00Z',
       },
       'access-token',
-      'refresh-token'
+      'refresh-token',
     );
 
     const result = TestBed.runInInjectionContext(() =>
-      authGuard({} as ActivatedRouteSnapshot, { url: '/protected' } as RouterStateSnapshot)
+      authGuard({} as ActivatedRouteSnapshot, { url: '/protected' } as RouterStateSnapshot),
     );
     expect(result).toBe(true);
   });
 });
-
-

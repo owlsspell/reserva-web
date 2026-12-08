@@ -1,10 +1,14 @@
-import { HttpInterceptorFn, HttpErrorResponse, HttpBackend, HttpClient } from '@angular/common/http';
+import {
+  HttpInterceptorFn,
+  HttpErrorResponse,
+  HttpBackend,
+  HttpClient,
+} from '@angular/common/http';
 import { inject } from '@angular/core';
 import { catchError, filter, Subject, switchMap, take, throwError } from 'rxjs';
 import { TokenStorageService } from '../../auth/token-storage.service';
 import { API_BASE_URL } from '../api-base-url.token';
 import type { components } from '../generated/schema';
-
 
 type AuthTokensResponse = components['schemas']['AuthTokensResponseDto'];
 
@@ -43,20 +47,22 @@ export const authInterceptor: HttpInterceptorFn = (req, next) => {
           isRefreshing = true;
           refreshTokenSubject.next(null);
 
-          rawHttpClient.post<AuthTokensResponse>(`${baseUrl}/auth/refresh`, { refreshToken }).subscribe({
-            next: (res) => {
-              isRefreshing = false;
-              tokenStorage.setAccessToken(res.accessToken);
-              tokenStorage.setRefreshToken(res.refreshToken);
-              refreshTokenSubject.next(res.accessToken);
-            },
-            error: (err) => {
-              isRefreshing = false;
-              tokenStorage.clear();
-              refreshTokenSubject.next(null);
-              return throwError(() => err);
-            },
-          });
+          rawHttpClient
+            .post<AuthTokensResponse>(`${baseUrl}/auth/refresh`, { refreshToken })
+            .subscribe({
+              next: (res) => {
+                isRefreshing = false;
+                tokenStorage.setAccessToken(res.accessToken);
+                tokenStorage.setRefreshToken(res.refreshToken);
+                refreshTokenSubject.next(res.accessToken);
+              },
+              error: (err) => {
+                isRefreshing = false;
+                tokenStorage.clear();
+                refreshTokenSubject.next(null);
+                return throwError(() => err);
+              },
+            });
         }
 
         return refreshTokenSubject.pipe(
@@ -69,11 +75,11 @@ export const authInterceptor: HttpInterceptorFn = (req, next) => {
               },
             });
             return next(retriedReq);
-          })
+          }),
         );
       }
 
       return throwError(() => error);
-    })
+    }),
   );
 };

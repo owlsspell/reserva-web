@@ -5,7 +5,11 @@ import { ChangeDetectionStrategy, Component, input, output } from '@angular/core
   changeDetection: ChangeDetectionStrategy.OnPush,
   standalone: true,
   template: `
-    <div class="flex items-center gap-2 overflow-x-auto py-2" role="region" aria-label="Day selection">
+    <div
+      class="flex items-center gap-2 overflow-x-auto py-2"
+      role="region"
+      aria-label="Day selection"
+    >
       @for (day of days(); track day) {
         <button
           type="button"

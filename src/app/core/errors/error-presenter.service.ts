@@ -30,13 +30,15 @@ export class ErrorPresenter {
         case 'SLOT_UNAVAILABLE':
           return {
             title: 'Slot Unavailable',
-            message: 'The selected time slot was just booked by someone else. Please choose another slot.',
+            message:
+              'The selected time slot was just booked by someone else. Please choose another slot.',
             code: error.code,
           };
         case 'HOLD_LIMIT_REACHED':
           return {
             title: 'Hold Limit Reached',
-            message: 'You have reached the maximum number of active holds. Please complete or release existing holds.',
+            message:
+              'You have reached the maximum number of active holds. Please complete or release existing holds.',
             code: error.code,
           };
         case 'UNAUTHORIZED':
@@ -58,7 +60,8 @@ export class ErrorPresenter {
         default:
           return {
             title: error.title || 'An Error Occurred',
-            message: error.detail || error.message || 'Something went wrong. Please try again later.',
+            message:
+              error.detail || error.message || 'Something went wrong. Please try again later.',
             code: error.code,
             fieldErrors: error.errors,
           };

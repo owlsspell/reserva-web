@@ -78,7 +78,7 @@ describe('BookingFacade', () => {
         title: 'Conflict',
         detail: 'Slot is unavailable',
       },
-      { status: 409, statusText: 'Conflict' }
+      { status: 409, statusText: 'Conflict' },
     );
 
     expect(facade.loading()).toBe(false);
@@ -87,4 +87,3 @@ describe('BookingFacade', () => {
     expect(slotUnavailableCalled).toBe(true);
   });
 });
-

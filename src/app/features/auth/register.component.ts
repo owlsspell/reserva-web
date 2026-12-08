@@ -21,7 +21,9 @@ import { ErrorPresenter } from '../../core/errors/error-presenter.service';
 
       <form [formGroup]="form" (ngSubmit)="onSubmit()" class="space-y-4">
         <div>
-          <label for="reg-name" class="block text-sm font-medium text-zinc-700 dark:text-zinc-300 mb-1"
+          <label
+            for="reg-name"
+            class="block text-sm font-medium text-zinc-700 dark:text-zinc-300 mb-1"
             >Full Name</label
           >
           <input
@@ -33,7 +35,9 @@ import { ErrorPresenter } from '../../core/errors/error-presenter.service';
         </div>
 
         <div>
-          <label for="reg-email" class="block text-sm font-medium text-zinc-700 dark:text-zinc-300 mb-1"
+          <label
+            for="reg-email"
+            class="block text-sm font-medium text-zinc-700 dark:text-zinc-300 mb-1"
             >Email</label
           >
           <input
@@ -45,7 +49,9 @@ import { ErrorPresenter } from '../../core/errors/error-presenter.service';
         </div>
 
         <div>
-          <label for="reg-password" class="block text-sm font-medium text-zinc-700 dark:text-zinc-300 mb-1"
+          <label
+            for="reg-password"
+            class="block text-sm font-medium text-zinc-700 dark:text-zinc-300 mb-1"
             >Password</label
           >
           <input
