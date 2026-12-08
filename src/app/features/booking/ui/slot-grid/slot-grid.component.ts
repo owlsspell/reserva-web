@@ -22,7 +22,7 @@ import { TimeSlot } from '../../domain/booking.model';
         <button
           type="button"
           role="gridcell"
-          class="px-4 py-3 rounded-lg text-sm font-medium transition-all focus:outline-none focus:ring-2 focus:ring-[var(--color-focus)] flex flex-col items-center justify-center gap-1 border"
+          class="px-4 py-3 rounded-lg text-sm font-medium transition-all focus:outline-none focus:ring-2 focus:ring-focus flex flex-col items-center justify-center gap-1 border"
           [disabled]="!slot.available"
           [attr.aria-selected]="slot === selectedSlot()"
           [class.bg-[var(--color-primary)]]="slot === selectedSlot() && slot.available"

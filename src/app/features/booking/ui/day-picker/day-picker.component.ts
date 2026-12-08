@@ -13,7 +13,7 @@ import { ChangeDetectionStrategy, Component, input, output } from '@angular/core
       @for (day of days(); track day) {
         <button
           type="button"
-          class="px-4 py-2 rounded-lg text-sm font-medium transition-colors whitespace-nowrap focus:outline-none focus:ring-2 focus:ring-[var(--color-focus)]"
+          class="px-4 py-2 rounded-lg text-sm font-medium transition-colors whitespace-nowrap focus:outline-none focus:ring-2 focus:ring-focus"
           [class.bg-[var(--color-primary)]]="day === selectedDay()"
           [class.text-[var(--color-on-primary)]]="day === selectedDay()"
           [class.bg-[var(--color-surface)]]="day !== selectedDay()"

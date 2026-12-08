@@ -10,7 +10,7 @@ import { ResourceItem } from '../domain/catalog.model';
   template: `
     <div
       [routerLink]="['/resources', resource().id]"
-      class="flex flex-col justify-between h-full min-h-[220px] bg-surface rounded-lg shadow p-6 border border-border cursor-pointer hover:border-primary transition-colors"
+      class="flex flex-col justify-between h-full min-h-40 bg-surface rounded-lg shadow p-6 border border-border cursor-pointer hover:border-primary transition-colors"
     >
       <div class="flex justify-between items-start mb-2">
         <h2 class="text-xl font-semibold text-text">

@@ -34,7 +34,7 @@ import { PresentedError } from '../../../core/errors/error-presenter.service';
           @if (error()?.action; as action) {
             <button
               type="button"
-              class="ml-4 px-3 py-1.5 text-xs font-medium bg-[var(--color-danger)] hover:opacity-90 text-white rounded shadow transition-opacity cursor-pointer"
+              class="ml-4 px-3 py-1.5 text-xs font-medium bg-danger hover:opacity-90 text-white rounded shadow transition-opacity cursor-pointer"
               (click)="actionClick.emit()"
             >
               {{ action.label }}
