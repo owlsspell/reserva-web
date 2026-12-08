@@ -2,7 +2,7 @@ import { Injectable, inject, signal } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 import { CatalogApi } from '../data-access/catalog.api';
 import { ResourceItem, CatalogFilterParams, CatalogListResult } from '../domain/catalog.model';
-import { ErrorPresenter } from '../../../core/errors/error-presenter.service';
+import { ErrorPresenter, PresentedError } from '../../../core/errors/error-presenter.service';
 
 @Injectable({ providedIn: 'root' })
 export class CatalogFacade {
@@ -13,7 +13,7 @@ export class CatalogFacade {
   private readonly _resources = signal<ResourceItem[]>([]);
   private readonly _selectedResource = signal<ResourceItem | null>(null);
   private readonly _loading = signal<boolean>(false);
-  private readonly _error = signal<string | null>(null);
+  private readonly _error = signal<PresentedError | null>(null);
   private readonly _filters = signal<CatalogFilterParams>({});
   private readonly _nextCursor = signal<string | null>(null);
 
@@ -50,7 +50,7 @@ export class CatalogFacade {
       this._nextCursor.set(result.nextCursor ?? null);
     } catch (err: unknown) {
       const presented = this.errorPresenter.present(err);
-      this._error.set(presented.message);
+      this._error.set(presented);
     } finally {
       this._loading.set(false);
     }
@@ -64,7 +64,7 @@ export class CatalogFacade {
       this._selectedResource.set(resource);
     } catch (err: unknown) {
       const presented = this.errorPresenter.present(err);
-      this._error.set(presented.message);
+      this._error.set(presented);
     } finally {
       this._loading.set(false);
     }
@@ -80,3 +80,4 @@ export class CatalogFacade {
     void this.loadResources(this._filters(), false);
   }
 }
+

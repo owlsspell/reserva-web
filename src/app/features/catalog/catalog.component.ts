@@ -4,11 +4,12 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { CatalogFacade } from './state/catalog.facade';
 import { CatalogFiltersComponent } from './ui/catalog-filters.component';
 import { ResourceCardComponent } from './ui/resource-card.component';
+import { ErrorBannerComponent } from '../../shared/ui/error-banner/error-banner.component';
 
 @Component({
   selector: 'app-catalog',
   standalone: true,
-  imports: [CommonModule, CatalogFiltersComponent, ResourceCardComponent],
+  imports: [CommonModule, CatalogFiltersComponent, ResourceCardComponent, ErrorBannerComponent],
   template: `
     <div class="max-w-7xl mx-auto px-4 py-8">
       <h1 class="text-3xl font-bold tracking-tight text-text mb-6">
@@ -26,10 +27,8 @@ import { ResourceCardComponent } from './ui/resource-card.component';
         (resetFilters)="resetFilters()"
       />
 
-      @if (facade.error()) {
-        <div class="p-4 mb-4 bg-red-50 text-red-700 rounded-md border border-red-200" role="alert">
-          {{ facade.error() }}
-        </div>
+      @if (facade.error(); as err) {
+        <app-error-banner [error]="err" />
       }
 
       <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
@@ -171,3 +170,4 @@ export class CatalogComponent implements OnInit {
     void this.facade.loadMore();
   }
 }
+

@@ -2,11 +2,12 @@ import { Component, OnInit, inject, input } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { CatalogFacade } from '../state/catalog.facade';
+import { ErrorBannerComponent } from '../../../shared/ui/error-banner/error-banner.component';
 
 @Component({
   selector: 'app-resource-detail',
   standalone: true,
-  imports: [CommonModule, RouterLink],
+  imports: [CommonModule, RouterLink, ErrorBannerComponent],
   template: `
     <div class="max-w-4xl mx-auto px-4 py-8">
       <div class="mb-6">
@@ -18,10 +19,8 @@ import { CatalogFacade } from '../state/catalog.facade';
         </a>
       </div>
 
-      @if (facade.error()) {
-        <div class="p-4 mb-4 bg-red-50 text-red-700 rounded-md border border-red-200" role="alert">
-          {{ facade.error() }}
-        </div>
+      @if (facade.error(); as err) {
+        <app-error-banner [error]="err" />
       }
 
       @if (facade.loading() && !resource) {
@@ -93,3 +92,4 @@ export class ResourceDetailComponent implements OnInit {
     void this.facade.loadResourceDetails(this.id());
   }
 }
+

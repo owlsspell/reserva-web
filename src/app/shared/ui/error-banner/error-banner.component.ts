@@ -11,18 +11,21 @@ import { PresentedError } from '../../../core/errors/error-presenter.service';
       <div
         role="alert"
         aria-live="assertive"
-        class="bg-red-50 dark:bg-red-950/50 border border-red-200 dark:border-red-800 rounded-lg p-4 mb-4 text-red-900 dark:text-red-200"
+        class="bg-surface border border-danger rounded-lg p-4 mb-4 text-text shadow-sm"
       >
         <div class="flex items-start justify-between">
           <div>
-            <h3 class="font-semibold text-sm">{{ error()?.title }}</h3>
-            <p class="text-sm mt-1">{{ error()?.message }}</p>
+            <h3 class="font-semibold text-sm text-danger">{{ error()?.title }}</h3>
+            <p class="text-sm mt-1 text-text">{{ error()?.message }}</p>
 
             @if (error()?.fieldErrors; as fieldErrors) {
-              <ul class="mt-2 text-xs list-disc list-inside space-y-1">
+              <ul class="mt-2 text-xs list-disc list-inside space-y-1 text-text-muted">
                 @for (field of objectKeys(fieldErrors); track field) {
                   @for (err of fieldErrors[field]; track err) {
-                    <li><span class="font-medium">{{ field }}</span>: {{ err }}</li>
+                    <li>
+                      <span class="font-medium text-text">{{ field }}</span
+                      >: {{ err }}
+                    </li>
                   }
                 }
               </ul>
@@ -32,7 +35,7 @@ import { PresentedError } from '../../../core/errors/error-presenter.service';
           @if (error()?.action; as action) {
             <button
               type="button"
-              class="ml-4 px-3 py-1.5 text-xs font-medium bg-red-600 hover:bg-red-700 text-white rounded shadow transition-colors"
+              class="ml-4 px-3 py-1.5 text-xs font-medium bg-[var(--color-danger)] hover:opacity-90 text-white rounded shadow transition-opacity cursor-pointer"
               (click)="actionClick.emit()"
             >
               {{ action.label }}
