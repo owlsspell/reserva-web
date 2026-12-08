@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
+import { ChangeDetectionStrategy, Component, ElementRef, inject, input, output } from '@angular/core';
 import { TimeSlot } from '../../domain/booking.model';
 
 @Component({
@@ -6,8 +6,12 @@ import { TimeSlot } from '../../domain/booking.model';
   changeDetection: ChangeDetectionStrategy.OnPush,
   standalone: true,
   template: `
-    <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3" role="grid" aria-label="Available time slots">
-      @for (slot of slots(); track slot.startsAt) {
+    <div
+      class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3"
+      role="grid"
+      aria-label="Available time slots"
+    >
+      @for (slot of slots(); track slot.startsAt; let idx = $index) {
         <button
           type="button"
           role="gridcell"
@@ -27,6 +31,7 @@ import { TimeSlot } from '../../domain/booking.model';
           [class.dark:bg-stone-800]="!slot.available"
           [class.text-stone-400]="!slot.available"
           (click)="slot.available && slotSelected.emit(slot)"
+          (keydown)="handleKeydown($event, idx)"
         >
           <span class="font-semibold">{{ slot.label }}</span>
           @if (!slot.available) {
@@ -41,4 +46,39 @@ export class SlotGridComponent {
   readonly slots = input.required<TimeSlot[]>();
   readonly selectedSlot = input<TimeSlot | null>(null);
   readonly slotSelected = output<TimeSlot>();
+
+  private readonly elementRef = inject<ElementRef<HTMLElement>>(ElementRef);
+
+  protected handleKeydown(event: KeyboardEvent, currentIndex: number): void {
+    const buttons = Array.from(this.elementRef.nativeElement.querySelectorAll('button')) as HTMLButtonElement[];
+    if (buttons.length === 0) return;
+
+    let targetIndex: number;
+
+    switch (event.key) {
+      case 'ArrowRight':
+      case 'ArrowDown':
+        event.preventDefault();
+        targetIndex = (currentIndex + 1) % buttons.length;
+        break;
+      case 'ArrowLeft':
+      case 'ArrowUp':
+        event.preventDefault();
+        targetIndex = (currentIndex - 1 + buttons.length) % buttons.length;
+        break;
+      case 'Home':
+        event.preventDefault();
+        targetIndex = 0;
+        break;
+      case 'End':
+        event.preventDefault();
+        targetIndex = buttons.length - 1;
+        break;
+      default:
+        return;
+    }
+
+    buttons[targetIndex]?.focus();
+  }
 }
+
