@@ -2,12 +2,23 @@ import { Component, OnInit, inject, input } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { CatalogFacade } from '../state/catalog.facade';
+import { BookingFacade } from '../../booking/state/booking.facade';
 import { ErrorBannerComponent } from '../../../shared/ui/error-banner/error-banner.component';
+import { DayPickerComponent } from '../../booking/ui/day-picker/day-picker.component';
+import { SlotGridComponent } from '../../booking/ui/slot-grid/slot-grid.component';
+import { CountdownComponent } from '../../booking/ui/countdown/countdown.component';
 
 @Component({
   selector: 'app-resource-detail',
   standalone: true,
-  imports: [CommonModule, RouterLink, ErrorBannerComponent],
+  imports: [
+    CommonModule,
+    RouterLink,
+    ErrorBannerComponent,
+    DayPickerComponent,
+    SlotGridComponent,
+    CountdownComponent,
+  ],
   template: `
     <div class="max-w-4xl mx-auto px-4 py-8">
       <div class="mb-6">
@@ -19,8 +30,8 @@ import { ErrorBannerComponent } from '../../../shared/ui/error-banner/error-bann
         </a>
       </div>
 
-      @if (facade.error(); as err) {
-        <app-error-banner [error]="err" />
+      @if (facade.error() || bookingFacade.error()) {
+        <app-error-banner [error]="facade.error() ?? bookingFacade.error()" />
       }
 
       @if (facade.loading() && !resource) {
@@ -61,18 +72,89 @@ import { ErrorBannerComponent } from '../../../shared/ui/error-banner/error-bann
             </div>
           </div>
 
-          <!-- Deferred view -->
+          <!-- Deferred Booking Section -->
           @defer (on viewport) {
-            <div class="bg-surface-muted p-6 rounded-lg border border-border">
-              <h3 class="text-lg font-semibold text-text mb-2">Booking Information</h3>
-              <p class="text-text-muted text-sm">
-                This resource is fully available for reservations. Pick your desired date and time
-                slots in the upcoming steps.
-              </p>
+            <div class="mt-8">
+              <h3 class="text-xl font-semibold text-text mb-4">Select Date & Time</h3>
+
+              @if (bookingFacade.currentBooking(); as booking) {
+                <div class="bg-primary/5 border border-primary/20 rounded-xl p-6 mb-6">
+                  <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-4">
+                    <div>
+                      <span class="inline-block px-2.5 py-1 rounded-full text-xs font-semibold bg-primary text-on-primary mb-2">
+                        Slot Held Successfully
+                      </span>
+                      <h4 class="text-lg font-bold text-text">
+                        {{ booking.startsAt | date:'mediumDate' }} from {{ booking.startsAt | date:'shortTime' }} to {{ booking.endsAt | date:'shortTime' }}
+                      </h4>
+                    </div>
+                    @if (booking.holdExpiresAt) {
+                      <div class="flex items-center gap-2 bg-surface px-4 py-2 rounded-lg border border-border">
+                        <span class="text-xs text-text-muted">Hold expires in:</span>
+                        <app-countdown [expiresAt]="booking.holdExpiresAt" />
+                      </div>
+                    }
+                  </div>
+                  <div class="flex gap-3">
+                    <a
+                      routerLink="/bookings"
+                      class="px-4 py-2 bg-primary text-on-primary rounded-lg text-sm font-semibold hover:bg-primary-hover transition-colors"
+                    >
+                      View My Bookings
+                    </a>
+                    <button
+                      type="button"
+                      class="px-4 py-2 bg-surface border border-border text-text rounded-lg text-sm font-semibold hover:bg-surface-muted transition-colors"
+                      (click)="bookingFacade.clearCurrentBooking()"
+                    >
+                      Hold Another Slot
+                    </button>
+                  </div>
+                </div>
+              } @else {
+                <div class="space-y-6">
+                  <app-day-picker
+                    [days]="bookingFacade.days()"
+                    [selectedDay]="bookingFacade.selectedDay()"
+                    (daySelected)="bookingFacade.selectDay($event)"
+                  />
+
+                  @if (bookingFacade.selectedDay()) {
+                    <app-slot-grid
+                      [slots]="bookingFacade.slotsForSelectedDay()"
+                      [selectedSlot]="bookingFacade.selectedSlot()"
+                      (slotSelected)="bookingFacade.selectSlot($event)"
+                    />
+                  }
+
+                  @if (bookingFacade.selectedSlot(); as slot) {
+                    <div class="flex items-center justify-between bg-surface-muted p-4 rounded-lg border border-border">
+                      <div>
+                        <span class="text-xs text-text-muted block">Selected Slot</span>
+                        <span class="font-semibold text-text">
+                          {{ slot.label }} ({{ slot.startsAt | date:'mediumDate' }})
+                        </span>
+                      </div>
+                      <button
+                        type="button"
+                        [disabled]="bookingFacade.loading()"
+                        class="px-6 py-2.5 bg-primary text-on-primary rounded-lg font-semibold text-sm shadow-sm hover:bg-primary-hover disabled:opacity-50 transition-colors cursor-pointer"
+                        (click)="bookingFacade.holdSelectedSlot(res.id)"
+                      >
+                        @if (bookingFacade.loading()) {
+                          Holding...
+                        } @else {
+                          Hold Slot
+                        }
+                      </button>
+                    </div>
+                  }
+                </div>
+              }
             </div>
           } @placeholder {
-            <div class="p-6 rounded-lg bg-surface-muted animate-pulse text-text-muted text-sm">
-              Loading booking info...
+            <div class="p-6 rounded-lg bg-surface-muted animate-pulse text-text-muted text-sm mt-8">
+              Loading availability...
             </div>
           }
         </div>
@@ -83,12 +165,20 @@ import { ErrorBannerComponent } from '../../../shared/ui/error-banner/error-bann
 export class ResourceDetailComponent implements OnInit {
   readonly id = input.required<string>();
   readonly facade = inject(CatalogFacade);
+  readonly bookingFacade = inject(BookingFacade);
 
   get resource() {
     return this.facade.selectedResource();
   }
 
-  ngOnInit(): void {
-    void this.facade.loadResourceDetails(this.id());
+  async ngOnInit(): Promise<void> {
+    await this.facade.loadResourceDetails(this.id());
+    const res = this.resource;
+    if (res) {
+      void this.bookingFacade.loadAvailability(res.id, res.timezone);
+    } else {
+      void this.bookingFacade.loadAvailability(this.id());
+    }
+    this.bookingFacade.clearCurrentBooking();
   }
 }
