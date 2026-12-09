@@ -85,6 +85,19 @@ import { ErrorBannerComponent } from '../../../../shared/ui/error-banner/error-b
             </div>
           }
         </div>
+
+        @if (facade.nextCursor()) {
+          <div class="text-center mt-6">
+            <button
+              type="button"
+              class="px-6 py-2.5 text-sm font-medium rounded-lg bg-primary hover:opacity-90 text-white transition-opacity cursor-pointer"
+              [disabled]="facade.loading()"
+              (click)="facade.loadMore()"
+            >
+              {{ facade.loading() ? 'Loading...' : 'Load More' }}
+            </button>
+          </div>
+        }
       }
     </div>
   `,

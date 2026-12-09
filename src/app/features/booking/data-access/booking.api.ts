@@ -17,22 +17,35 @@ export class BookingApi {
     });
   }
 
-  listBookings(status?: string): Observable<Booking[]> {
+  listBookings(
+    status?: string,
+    cursor?: string,
+  ): Observable<{ items: Booking[]; nextCursor?: string }> {
     let params = new HttpParams();
     if (status && status !== 'all') {
       params = params.set('status', status);
     }
+    if (cursor) {
+      params = params.set('cursor', cursor);
+    }
     return this.http.get<unknown>(`${this.baseUrl}/bookings`, { params }).pipe(
       map((res) => {
-        if (Array.isArray(res)) return res as Booking[];
-        const record = res as { data?: unknown; items?: unknown };
-        if (record && Array.isArray(record.data)) {
-          return record.data as Booking[];
-        }
-        if (record && Array.isArray(record.items)) {
-          return record.items as Booking[];
-        }
-        return [];
+        if (Array.isArray(res)) return { items: res as Booking[] };
+        const record = res as {
+          data?: unknown;
+          items?: unknown;
+          page?: { nextCursor?: string };
+          nextCursor?: string;
+        };
+        const items = (
+          Array.isArray(record?.data)
+            ? record.data
+            : Array.isArray(record?.items)
+              ? record.items
+              : []
+        ) as Booking[];
+        const nextCursor = record?.page?.nextCursor ?? record?.nextCursor;
+        return { items, nextCursor };
       }),
     );
   }

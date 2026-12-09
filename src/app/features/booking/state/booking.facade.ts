@@ -30,28 +30,44 @@ export class BookingFacade {
     this._idempotencyKey.set(crypto.randomUUID());
   }
 
+  private readonly _nextCursor = signal<string | null>(null);
+  readonly nextCursor = this._nextCursor.asReadonly();
+
   setStatusFilter(status: string): void {
     this._statusFilter.set(status);
-    this.loadBookings(status);
+    this._nextCursor.set(null);
+    this.loadBookings(status, false);
   }
 
-  loadBookings(status?: string): void {
+  loadBookings(status?: string, append = false): void {
     const filter = status ?? this._statusFilter();
+    const cursor = append ? this._nextCursor() : null;
+
     this._loading.set(true);
     this._error.set(null);
 
     this.bookingApi
-      .listBookings(filter)
+      .listBookings(filter, cursor ?? undefined)
       .pipe(finalize(() => this._loading.set(false)))
       .subscribe({
-        next: (bookings) => {
-          this._bookings.set(bookings);
+        next: (result) => {
+          if (append) {
+            this._bookings.update((current) => [...current, ...result.items]);
+          } else {
+            this._bookings.set(result.items);
+          }
+          this._nextCursor.set(result.nextCursor ?? null);
         },
         error: (err: unknown) => {
           const presented = this.errorPresenter.present(err);
           this._error.set(presented);
         },
       });
+  }
+
+  loadMore(): void {
+    if (this._loading() || !this._nextCursor()) return;
+    this.loadBookings(undefined, true);
   }
 
   cancelBooking(id: string, onSuccess?: () => void): void {
