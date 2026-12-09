@@ -10,11 +10,11 @@ import { ErrorPresenter } from '../../core/errors/error-presenter.service';
   standalone: true,
   imports: [CommonModule, ReactiveFormsModule, RouterLink],
   template: `
-    <div class="max-w-md mx-auto mt-12 p-6 bg-white dark:bg-zinc-900 rounded-xl shadow-md">
-      <h2 class="text-2xl font-bold mb-6 text-zinc-900 dark:text-zinc-100">Create an Account</h2>
+    <div class="max-w-md mx-auto mt-12 p-6 bg-surface rounded-xl shadow-md border border-border">
+      <h2 class="text-2xl font-bold mb-6 text-text">Create an Account</h2>
 
       @if (errorMessage()) {
-        <div class="mb-4 p-3 bg-red-100 text-red-700 rounded-lg text-sm" role="alert">
+        <div class="mb-4 p-3 bg-danger/15 text-danger border border-danger/30 rounded-lg text-sm" role="alert">
           {{ errorMessage() }}
         </div>
       }
@@ -23,49 +23,49 @@ import { ErrorPresenter } from '../../core/errors/error-presenter.service';
         <div>
           <label
             for="reg-name"
-            class="block text-sm font-medium text-zinc-700 dark:text-zinc-300 mb-1"
+            class="block text-sm font-medium text-text-muted mb-1"
             >Full Name</label
           >
           <input
             id="reg-name"
             type="text"
             formControlName="name"
-            class="w-full px-3 py-2 border rounded-lg dark:bg-zinc-800 dark:border-zinc-700 dark:text-white"
+            class="w-full px-3 py-2 border border-border rounded-lg bg-surface text-text focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary transition-colors text-sm"
           />
         </div>
 
         <div>
           <label
             for="reg-email"
-            class="block text-sm font-medium text-zinc-700 dark:text-zinc-300 mb-1"
+            class="block text-sm font-medium text-text-muted mb-1"
             >Email</label
           >
           <input
             id="reg-email"
             type="email"
             formControlName="email"
-            class="w-full px-3 py-2 border rounded-lg dark:bg-zinc-800 dark:border-zinc-700 dark:text-white"
+            class="w-full px-3 py-2 border border-border rounded-lg bg-surface text-text focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary transition-colors text-sm"
           />
         </div>
 
         <div>
           <label
             for="reg-password"
-            class="block text-sm font-medium text-zinc-700 dark:text-zinc-300 mb-1"
+            class="block text-sm font-medium text-text-muted mb-1"
             >Password</label
           >
           <input
             id="reg-password"
             type="password"
             formControlName="password"
-            class="w-full px-3 py-2 border rounded-lg dark:bg-zinc-800 dark:border-zinc-700 dark:text-white"
+            class="w-full px-3 py-2 border border-border rounded-lg bg-surface text-text focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary transition-colors text-sm"
           />
         </div>
 
         <button
           type="submit"
           [disabled]="form.invalid || isLoading()"
-          class="w-full py-2 px-4 bg-primary text-white rounded-lg font-medium hover:opacity-90 disabled:opacity-50"
+          class="w-full py-2.5 px-4 bg-primary text-on-primary rounded-lg font-semibold text-sm shadow-sm hover:bg-primary-hover disabled:opacity-50 transition-colors cursor-pointer"
         >
           @if (isLoading()) {
             Creating account...
@@ -75,8 +75,8 @@ import { ErrorPresenter } from '../../core/errors/error-presenter.service';
         </button>
       </form>
 
-      <p class="mt-4 text-sm text-center text-zinc-600 dark:text-zinc-400">
-        Already have an account? <a routerLink="/login" class="text-primary underline">Sign In</a>
+      <p class="mt-4 text-sm text-center text-text-muted">
+        Already have an account? <a routerLink="/login" class="text-primary hover:underline font-medium">Sign In</a>
       </p>
     </div>
   `,
