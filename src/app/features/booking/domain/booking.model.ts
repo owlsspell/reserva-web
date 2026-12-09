@@ -10,6 +10,19 @@ export interface DayAvailability {
   slots: TimeSlot[];
 }
 
+export interface BackendSlotDto {
+  startsAt: string;
+  endsAt: string;
+  available?: boolean;
+}
+
+export interface BackendAvailabilityDto {
+  resourceId?: string;
+  timezone?: string;
+  durationMinutes?: number;
+  slots?: BackendSlotDto[];
+}
+
 export interface CreateHoldCommand {
   resourceId: string;
   startsAt: string;
