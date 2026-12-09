@@ -2,6 +2,7 @@ import { Routes } from '@angular/router';
 import { NotFoundComponent } from './features/not-found/not-found';
 import { LoginComponent } from './features/auth/login.component';
 import { RegisterComponent } from './features/auth/register.component';
+import { authGuard } from './core/auth/auth.guard';
 
 export const routes: Routes = [
   {
@@ -20,6 +21,14 @@ export const routes: Routes = [
       import('./features/catalog/ui/resource-detail.component').then(
         (m) => m.ResourceDetailComponent,
       ),
+  },
+  {
+    path: 'bookings',
+    loadComponent: () =>
+      import('./features/booking/ui/my-bookings/my-bookings.component').then(
+        (m) => m.MyBookingsComponent,
+      ),
+    canActivate: [authGuard],
   },
   {
     path: 'register',

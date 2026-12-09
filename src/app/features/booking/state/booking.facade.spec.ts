@@ -83,7 +83,7 @@ describe('BookingFacade', () => {
 
     expect(facade.loading()).toBe(false);
     expect(facade.currentBooking()).toBeNull();
-    expect(facade.error()).toContain('booked by someone else');
+    expect(facade.error()?.message).toContain('booked by someone else');
     expect(slotUnavailableCalled).toBe(true);
   });
 });

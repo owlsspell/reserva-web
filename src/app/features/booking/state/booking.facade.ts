@@ -2,7 +2,7 @@ import { Injectable, inject, signal } from '@angular/core';
 import { finalize } from 'rxjs';
 import { BookingApi } from '../data-access/booking.api';
 import { Booking } from '../domain/booking.model';
-import { ErrorPresenter } from '../../../core/errors/error-presenter.service';
+import { ErrorPresenter, PresentedError } from '../../../core/errors/error-presenter.service';
 import { ApiError } from '../../../core/api/models/api-error';
 
 @Injectable({ providedIn: 'root' })
@@ -12,17 +12,73 @@ export class BookingFacade {
 
   // UI state
   private readonly _loading = signal<boolean>(false);
-  private readonly _error = signal<string | null>(null);
+  private readonly _error = signal<PresentedError | null>(null);
   private readonly _currentBooking = signal<Booking | null>(null);
+  private readonly _bookings = signal<Booking[]>([]);
+  private readonly _statusFilter = signal<string>('all');
   private readonly _idempotencyKey = signal<string>(crypto.randomUUID());
+  private readonly _cancelIdempotencyKey = signal<string>(crypto.randomUUID());
 
   readonly loading = this._loading.asReadonly();
   readonly error = this._error.asReadonly();
   readonly currentBooking = this._currentBooking.asReadonly();
+  readonly bookings = this._bookings.asReadonly();
+  readonly statusFilter = this._statusFilter.asReadonly();
   readonly idempotencyKey = this._idempotencyKey.asReadonly();
 
   renewIdempotencyKey(): void {
     this._idempotencyKey.set(crypto.randomUUID());
+  }
+
+  setStatusFilter(status: string): void {
+    this._statusFilter.set(status);
+    this.loadBookings(status);
+  }
+
+  loadBookings(status?: string): void {
+    const filter = status ?? this._statusFilter();
+    this._loading.set(true);
+    this._error.set(null);
+
+    this.bookingApi
+      .listBookings(filter)
+      .pipe(finalize(() => this._loading.set(false)))
+      .subscribe({
+        next: (bookings) => {
+          this._bookings.set(bookings);
+        },
+        error: (err: unknown) => {
+          const presented = this.errorPresenter.present(err);
+          this._error.set(presented);
+        },
+      });
+  }
+
+  cancelBooking(id: string, onSuccess?: () => void): void {
+    this._loading.set(true);
+    this._error.set(null);
+
+    this.bookingApi
+      .cancelBooking(id, this._cancelIdempotencyKey())
+      .pipe(
+        finalize(() => {
+          this._loading.set(false);
+          this._cancelIdempotencyKey.set(crypto.randomUUID());
+        }),
+      )
+      .subscribe({
+        next: () => {
+          // Update local bookings state
+          this._bookings.update((list) =>
+            list.map((b) => (b.id === id ? { ...b, status: 'cancelled' as const } : b)),
+          );
+          onSuccess?.();
+        },
+        error: (err: unknown) => {
+          const presented = this.errorPresenter.present(err);
+          this._error.set(presented);
+        },
+      });
   }
 
   holdSlot(
@@ -43,7 +99,7 @@ export class BookingFacade {
         },
         error: (err: unknown) => {
           const presented = this.errorPresenter.present(err);
-          this._error.set(presented.message);
+          this._error.set(presented);
           if (err instanceof ApiError && err.code === 'SLOT_UNAVAILABLE') {
             onSlotUnavailable?.();
           }
