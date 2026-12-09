@@ -20,8 +20,10 @@ export class BookingApi {
   listBookings(
     status?: string,
     cursor?: string,
+    limit = 10,
   ): Observable<{ items: Booking[]; nextCursor?: string }> {
-    let params = new HttpParams();
+    let params = new HttpParams().set('limit', limit.toString());
+
     if (status && status !== 'all') {
       params = params.set('status', status);
     }

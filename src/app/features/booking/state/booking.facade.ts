@@ -39,7 +39,7 @@ export class BookingFacade {
     this.loadBookings(status, false);
   }
 
-  loadBookings(status?: string, append = false): void {
+  loadBookings(status?: string, append = false, limit = 10): void {
     const filter = status ?? this._statusFilter();
     const cursor = append ? this._nextCursor() : null;
 
@@ -47,7 +47,7 @@ export class BookingFacade {
     this._error.set(null);
 
     this.bookingApi
-      .listBookings(filter, cursor ?? undefined)
+      .listBookings(filter, cursor ?? undefined, limit)
       .pipe(finalize(() => this._loading.set(false)))
       .subscribe({
         next: (result) => {
