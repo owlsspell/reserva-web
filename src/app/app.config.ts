@@ -13,6 +13,7 @@ import { baseUrlInterceptor } from './core/api/interceptors/base-url.interceptor
 import { authInterceptor } from './core/api/interceptors/auth.interceptor';
 import { problemDetailsInterceptor } from './core/api/interceptors/problem-details.interceptor';
 import { SessionStore } from './core/auth/session.store';
+import { Clock, SystemClock } from './core/time/clock.service';
 
 export const appConfig: ApplicationConfig = {
   providers: [
@@ -27,6 +28,7 @@ export const appConfig: ApplicationConfig = {
         problemDetailsInterceptor,
       ]),
     ),
+    { provide: Clock, useClass: SystemClock },
     provideAppInitializer(() => {
       const sessionStore = inject(SessionStore);
       return sessionStore.restoreSession();
