@@ -131,6 +131,19 @@ export class BookingApi {
     );
   }
 
+  createPaymentIntent(bookingId: string, idempotencyKey: string): Observable<{ clientSecret: string }> {
+    return this.http.post<{ clientSecret: string }>(
+      `${this.baseUrl}/bookings/${bookingId}/payment-intent`,
+      {},
+      {
+        headers: {
+          'Idempotency-Key': idempotencyKey,
+        },
+      },
+    );
+  }
+
+
   cancelBooking(id: string, idempotencyKey: string): Observable<Booking> {
     return this.http.post<Booking>(
       `${this.baseUrl}/bookings/${id}/cancel`,

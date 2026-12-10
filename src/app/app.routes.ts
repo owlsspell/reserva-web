@@ -31,6 +31,15 @@ export const routes: Routes = [
     canActivate: [authGuard],
   },
   {
+    path: 'checkout/:bookingId',
+    loadComponent: () =>
+      import('./features/payment/ui/checkout.component').then(
+        (m) => m.CheckoutComponent,
+      ),
+    canActivate: [authGuard],
+  },
+
+  {
     path: 'register',
     component: RegisterComponent,
   },
