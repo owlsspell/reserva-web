@@ -106,8 +106,14 @@ import { CountdownComponent } from '../../booking/ui/countdown/countdown.compone
                   </div>
                   <div class="flex gap-3">
                     <a
-                      routerLink="/bookings"
+                      [routerLink]="['/checkout', booking.id]"
                       class="px-4 py-2 bg-primary text-on-primary rounded-lg text-sm font-semibold hover:bg-primary-hover transition-colors"
+                    >
+                      Proceed to Payment
+                    </a>
+                    <a
+                      routerLink="/bookings"
+                      class="px-4 py-2 bg-surface border border-border text-text rounded-lg text-sm font-semibold hover:bg-surface-muted transition-colors"
                     >
                       View My Bookings
                     </a>
