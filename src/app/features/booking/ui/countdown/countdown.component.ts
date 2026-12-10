@@ -16,16 +16,10 @@ import { Clock } from '../../../../core/time/clock.service';
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div
-      class="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg text-sm font-medium transition-colors"
-      [class.bg-emerald-500/15]="status() === 'safe'"
-      [class.text-emerald-700]="status() === 'safe'"
-      [class.dark:text-emerald-400]="status() === 'safe'"
-      [class.bg-amber-500/15]="status() === 'warning'"
-      [class.text-amber-700]="status() === 'warning'"
-      [class.dark:text-amber-400]="status() === 'warning'"
-      [class.bg-rose-500/15]="status() === 'danger'"
-      [class.text-rose-700]="status() === 'danger'"
-      [class.dark:text-rose-400]="status() === 'danger'"
+      class="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg text-sm font-medium transition-colors border"
+      [style.background-color]="statusBg()"
+      [style.color]="statusColor()"
+      [style.border-color]="statusBorder()"
       [attr.aria-live]="ariaLive()"
     >
       <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -64,6 +58,26 @@ export class CountdownComponent implements OnInit {
     return 'safe';
   });
 
+  readonly statusBg = computed(() => {
+    const s = this.status();
+    if (s === 'warning') return 'var(--color-hold-bg)';
+    return 'var(--color-surface)';
+  });
+
+  readonly statusColor = computed(() => {
+    const s = this.status();
+    if (s === 'warning') return 'var(--color-hold)';
+    if (s === 'danger') return 'var(--color-danger)';
+    return 'var(--color-text)';
+  });
+
+  readonly statusBorder = computed(() => {
+    const s = this.status();
+    if (s === 'warning') return 'var(--color-hold)';
+    if (s === 'danger') return 'var(--color-danger)';
+    return 'var(--color-border)';
+  });
+
   readonly ariaLive = computed(() => {
     const ms = this.remainingMs();
     if (ms <= 0) return 'assertive';
@@ -88,3 +102,4 @@ export class CountdownComponent implements OnInit {
     this.destroyRef.onDestroy(() => clearInterval(timer));
   }
 }
+
