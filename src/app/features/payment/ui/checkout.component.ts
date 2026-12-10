@@ -1,4 +1,4 @@
-import { Component, inject, input, OnInit, signal } from '@angular/core';
+import { Component, inject, input, OnInit, signal, ElementRef, viewChild, effect } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router } from '@angular/router';
 import { Stripe, StripeElements } from '@stripe/stripe-js';
@@ -13,10 +13,10 @@ import { ErrorBannerComponent } from '../../../shared/ui/error-banner/error-bann
   imports: [CommonModule, ErrorBannerComponent],
   template: `
     <div class="max-w-xl mx-auto p-6 space-y-6">
-      <h1 class="text-2xl font-bold">Checkout</h1>
+      <h1 class="text-2xl font-bold text-text">Checkout</h1>
 
       @if (loading()) {
-        <div class="text-center py-12 text-gray-500">Loading payment system...</div>
+        <div class="text-center py-12 text-text-muted">Loading payment system...</div>
       }
 
       @if (error()) {
@@ -25,15 +25,15 @@ import { ErrorBannerComponent } from '../../../shared/ui/error-banner/error-bann
 
       @if (!loading() && clientSecret()) {
         <div class="space-y-4">
-          <div class="p-4 border rounded bg-gray-50 dark:bg-gray-800">
-            <p class="text-sm text-gray-600 dark:text-gray-300">Slot successfully held. Please confirm payment with a test card.</p>
-            <div class="my-4"></div>
+          <div class="p-4 border border-border rounded-lg bg-surface text-text shadow-sm">
+            <p class="text-sm text-text-muted">Slot successfully held. Please confirm payment with a test card.</p>
+            <div #paymentElementContainer class="my-4"></div>
           </div>
 
           <button
             (click)="pay()"
             [disabled]="processing()"
-            class="w-full py-3 px-4 bg-primary text-white font-medium rounded hover:bg-primary-dark transition disabled:opacity-50"
+            class="w-full py-3 px-4 bg-primary text-on-primary font-medium rounded-lg hover:bg-primary-hover transition disabled:opacity-50 cursor-pointer"
           >
             @if (processing()) {
               Processing payment...
@@ -54,6 +54,8 @@ export class CheckoutComponent implements OnInit {
   private readonly errorPresenter = inject(ErrorPresenter);
   private readonly router = inject(Router);
 
+  readonly paymentElementContainer = viewChild<ElementRef<HTMLDivElement>>('paymentElementContainer');
+
   readonly loading = signal(true);
   readonly processing = signal(false);
   readonly error = signal<PresentedError | null>(null);
@@ -61,6 +63,20 @@ export class CheckoutComponent implements OnInit {
 
   private stripe: Stripe | null = null;
   private elements: StripeElements | null = null;
+  private isMounted = false;
+
+  constructor() {
+    effect(() => {
+      const elements = this.elements;
+      const container = this.paymentElementContainer()?.nativeElement;
+
+      if (elements && container && !this.isMounted) {
+        this.isMounted = true;
+        const paymentElement = elements.create('payment');
+        paymentElement.mount(container);
+      }
+    });
+  }
 
   async ngOnInit() {
     try {
@@ -68,12 +84,30 @@ export class CheckoutComponent implements OnInit {
 
       this.bookingApi.createPaymentIntent(this.bookingId(), idempotencyKey).subscribe({
         next: async (res) => {
-          this.clientSecret.set(res.clientSecret);
           this.stripe = await this.stripePromise;
-
           if (this.stripe && res.clientSecret) {
-            this.elements = this.stripe.elements({ clientSecret: res.clientSecret });
+            const isDark =
+              document.documentElement.getAttribute('data-theme') === 'dark' ||
+              (window.matchMedia &&
+                window.matchMedia('(prefers-color-scheme: dark)').matches &&
+                document.documentElement.getAttribute('data-theme') !== 'light');
+
+            this.elements = this.stripe.elements({
+              clientSecret: res.clientSecret,
+              appearance: {
+                theme: isDark ? 'night' : 'stripe',
+                variables: {
+                  colorPrimary: isDark ? '#2dd4bf' : '#005a9c',
+                  colorBackground: isDark ? '#111a2b' : '#ffffff',
+                  colorText: isDark ? '#e6edf7' : '#1b365d',
+                  colorDanger: isDark ? '#f87171' : '#b91c1c',
+                  fontFamily: 'Inter Variable, system-ui, sans-serif',
+                  borderRadius: '10px',
+                },
+              },
+            });
           }
+          this.clientSecret.set(res.clientSecret);
           this.loading.set(false);
         },
         error: (err: unknown) => {
@@ -90,14 +124,14 @@ export class CheckoutComponent implements OnInit {
   }
 
   async pay() {
-    if (!this.stripe || !this.clientSecret()) return;
+    if (!this.stripe || !this.elements) return;
 
     this.processing.set(true);
     this.error.set(null);
 
     try {
       const result = await this.stripe.confirmPayment({
-        elements: this.elements!,
+        elements: this.elements,
         confirmParams: {
           return_url: `${window.location.origin}/bookings`,
         },
@@ -119,5 +153,9 @@ export class CheckoutComponent implements OnInit {
     }
   }
 }
+
+
+
+
 
 
