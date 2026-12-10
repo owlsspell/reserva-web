@@ -79,17 +79,25 @@ import { CountdownComponent } from '../../booking/ui/countdown/countdown.compone
 
               @if (bookingFacade.currentBooking(); as booking) {
                 <div class="bg-primary/5 border border-primary/20 rounded-xl p-6 mb-6">
-                  <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-4">
+                  <div
+                    class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-4"
+                  >
                     <div>
-                      <span class="inline-block px-2.5 py-1 rounded-full text-xs font-semibold bg-primary text-on-primary mb-2">
+                      <span
+                        class="inline-block px-2.5 py-1 rounded-full text-xs font-semibold bg-primary text-on-primary mb-2"
+                      >
                         Slot Held Successfully
                       </span>
                       <h4 class="text-lg font-bold text-text">
-                        {{ booking.startsAt | date:'mediumDate' }} from {{ booking.startsAt | date:'shortTime' }} to {{ booking.endsAt | date:'shortTime' }}
+                        {{ booking.startsAt | date: 'mediumDate' }} from
+                        {{ booking.startsAt | date: 'shortTime' }} to
+                        {{ booking.endsAt | date: 'shortTime' }}
                       </h4>
                     </div>
                     @if (booking.holdExpiresAt) {
-                      <div class="flex items-center gap-2 bg-surface px-4 py-2 rounded-lg border border-border">
+                      <div
+                        class="flex items-center gap-2 bg-surface px-4 py-2 rounded-lg border border-border"
+                      >
                         <span class="text-xs text-text-muted">Hold expires in:</span>
                         <app-countdown [expiresAt]="booking.holdExpiresAt" />
                       </div>
@@ -112,7 +120,7 @@ import { CountdownComponent } from '../../booking/ui/countdown/countdown.compone
                   </div>
                 </div>
               } @else {
-                <div class="space-y-6">
+                <div class="flex flex-col space-y-6">
                   <app-day-picker
                     [days]="bookingFacade.days()"
                     [selectedDay]="bookingFacade.selectedDay()"
@@ -128,11 +136,13 @@ import { CountdownComponent } from '../../booking/ui/countdown/countdown.compone
                   }
 
                   @if (bookingFacade.selectedSlot(); as slot) {
-                    <div class="flex items-center justify-between bg-surface-muted p-4 rounded-lg border border-border">
+                    <div
+                      class="flex items-center justify-between bg-surface-muted p-4 rounded-lg border border-border"
+                    >
                       <div>
                         <span class="text-xs text-text-muted block">Selected Slot</span>
                         <span class="font-semibold text-text">
-                          {{ slot.label }} ({{ slot.startsAt | date:'mediumDate' }})
+                          {{ slot.label }} ({{ slot.startsAt | date: 'mediumDate' }})
                         </span>
                       </div>
                       <button

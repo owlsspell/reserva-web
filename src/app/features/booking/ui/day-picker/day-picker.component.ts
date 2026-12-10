@@ -6,7 +6,7 @@ import { ChangeDetectionStrategy, Component, input, output } from '@angular/core
   standalone: true,
   template: `
     <div
-      class="flex items-center gap-2 overflow-x-auto py-2 mb-2"
+      class="flex items-center gap-2 overflow-x-auto py-2"
       role="region"
       aria-label="Day selection"
     >
