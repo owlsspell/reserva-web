@@ -1,6 +1,7 @@
+import { SessionStore } from './../../../core/auth/session.store';
 import { Component, OnInit, inject, input } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { RouterLink } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { CatalogFacade } from '../state/catalog.facade';
 import { BookingFacade } from '../../booking/state/booking.facade';
 import { ErrorBannerComponent } from '../../../shared/ui/error-banner/error-banner.component';
@@ -145,18 +146,32 @@ import { CountdownComponent } from '../../booking/ui/countdown/countdown.compone
                           {{ slot.label }} ({{ slot.startsAt | date: 'mediumDate' }})
                         </span>
                       </div>
-                      <button
-                        type="button"
-                        [disabled]="bookingFacade.loading()"
-                        class="px-6 py-2.5 bg-primary text-on-primary rounded-lg font-semibold text-sm shadow-sm hover:bg-primary-hover disabled:opacity-50 transition-colors cursor-pointer"
-                        (click)="bookingFacade.holdSelectedSlot(res.id)"
-                      >
-                        @if (bookingFacade.loading()) {
-                          Holding...
-                        } @else {
-                          Hold Slot
-                        }
-                      </button>
+                      @if (!this.sessionStore.isAuthenticated()) {
+                        <button
+                          type="button"
+                          class="px-6 py-2.5 bg-primary text-on-primary rounded-lg font-semibold text-sm shadow-sm hover:bg-primary-hover disabled:opacity-50 transition-colors cursor-pointer"
+                          (click)="
+                            this.router.navigate(['/login'], {
+                              queryParams: { returnUrl: router.url },
+                            })
+                          "
+                        >
+                          Log In to Hold Slot
+                        </button>
+                      } @else {
+                        <button
+                          type="button"
+                          [disabled]="bookingFacade.loading()"
+                          class="px-6 py-2.5 bg-primary text-on-primary rounded-lg font-semibold text-sm shadow-sm hover:bg-primary-hover disabled:opacity-50 transition-colors cursor-pointer"
+                          (click)="bookingFacade.holdSelectedSlot(res.id)"
+                        >
+                          @if (bookingFacade.loading()) {
+                            Holding...
+                          } @else {
+                            Hold Slot
+                          }
+                        </button>
+                      }
                     </div>
                   }
                 </div>
@@ -176,6 +191,8 @@ export class ResourceDetailComponent implements OnInit {
   readonly id = input.required<string>();
   readonly facade = inject(CatalogFacade);
   readonly bookingFacade = inject(BookingFacade);
+  readonly sessionStore = inject(SessionStore);
+  readonly router = inject(Router);
 
   get resource() {
     return this.facade.selectedResource();
